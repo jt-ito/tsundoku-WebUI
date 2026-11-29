@@ -9,3 +9,5 @@ dev-dist/*
 
 src/lib/graphql/schema.json
 .oxlintrc.jsonc
+# sync archives between the build workspace and this folder
+.sync/
