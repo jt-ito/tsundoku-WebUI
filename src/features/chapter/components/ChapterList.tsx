@@ -11,7 +11,9 @@ import Stack from '@mui/material/Stack';
 import { styled } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
 import type { ComponentProps } from 'react';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import type { VirtuosoHandle } from 'react-virtuoso';
+import TextField from '@mui/material/TextField';
 import { useLingui } from '@lingui/react/macro';
 import { plural } from '@lingui/core/macro';
 import { requestManager } from '@/lib/requests/RequestManager.ts';
@@ -135,6 +137,9 @@ export const ChapterList = ({
 
     const isMobileWidth = MediaQuery.useIsBelowWidth('md');
 
+    const virtuosoRef = useRef<VirtuosoHandle>(null);
+    const [jumpTo, setJumpTo] = useState('');
+
     const { ref: chapterListHeaderRef, height: chapterListHeaderHeight } = useElementSize();
 
     const scrollbarYSize = MediaQuery.useGetScrollbarSize('Y', VirtuosoUtil.getScrollElement(virtuosoScrollElement));
@@ -183,6 +188,28 @@ export const ChapterList = ({
     ]
         .filter(Boolean)
         .join(' · ');
+
+    // scrolls to the chapter with the typed number, or to the closest one when there is none with exactly that number
+    const jumpToChapter = () => {
+        const wanted = Number(jumpTo);
+        if (jumpTo.trim() === '' || Number.isNaN(wanted) || !visibleChapters.length) {
+            return;
+        }
+
+        const index = visibleChapters.reduce(
+            (best, chapter, i) =>
+                Math.abs(chapter.chapterNumber - wanted) < Math.abs(visibleChapters[best].chapterNumber - wanted)
+                    ? i
+                    : best,
+            0,
+        );
+        virtuosoRef.current?.scrollToIndex({
+            index,
+            align: 'start',
+            offset: isMobileWidth ? -(appBarHeight + chapterListHeaderHeight) : 0,
+            behavior: 'smooth',
+        });
+    };
 
     const noChaptersFound = chapters.length === 0;
     const noChaptersMatchingFilter = !noChaptersFound && visibleChapters.length === 0;
@@ -257,7 +284,25 @@ export const ChapterList = ({
                         )}
                     </Stack>
 
-                    <Stack direction="row">
+                    <Stack direction="row" sx={{ alignItems: 'center' }}>
+                        {areNoItemsSelected && visibleChapters.length > 30 && (
+                            <TextField
+                                type="number"
+                                size="small"
+                                value={jumpTo}
+                                placeholder={t`Go to #`}
+                                onChange={(e) => setJumpTo(e.target.value)}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter') {
+                                        jumpToChapter();
+                                    }
+                                }}
+                                slotProps={{
+                                    htmlInput: { 'aria-label': t`Go to chapter number`, inputMode: 'decimal' },
+                                }}
+                                sx={{ width: { xs: 84, md: 110 }, mr: 1 }}
+                            />
+                        )}
                         {areNoItemsSelected && (
                             <ChaptersToolbarMenu
                                 mangaId={manga.id}
@@ -283,6 +328,7 @@ export const ChapterList = ({
                 {noChaptersMatchingFilter && <EmptyViewAbsoluteCentered message={t`No chapters matching filter`} />}
 
                 <StyledVirtuoso
+                    ref={virtuosoRef}
                     scrollerRef={setVirtuosoScrollElement}
                     persistKey={`manga-${manga.id}-chapter-list`}
                     topOffset={appBarHeight + chapterListHeaderHeight}

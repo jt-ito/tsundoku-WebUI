@@ -149,6 +149,7 @@ export const MangaToolbarMenu = ({ manga, onRefresh, refreshing }: IProps) => {
                         aria-controls={open ? 'chaptersMenu' : undefined}
                         aria-haspopup="true"
                         aria-expanded={open ? 'true' : undefined}
+                        aria-label={t`More`}
                         onClick={(e) => setAnchorEl(e.currentTarget)}
                         color="inherit"
                     >

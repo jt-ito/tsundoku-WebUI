@@ -48,6 +48,7 @@ import type {
     MangaTitleInfo,
     MangaTrackRecordInfo,
 } from '@/features/manga/Manga.types.ts';
+import { getDateString } from '@/base/utils/DateHelper.ts';
 import { applyStyles } from '@/base/utils/ApplyStyles.ts';
 import { CustomIconButton } from '@/base/components/buttons/CustomIconButton.tsx';
 import { Sources } from '@/features/source/services/Sources.ts';
@@ -230,6 +231,8 @@ export const MangaDetails = ({
         MangaTrackRecordInfo &
         MangaMetaInfo & {
             source?: Pick<SourceType, 'id' | 'displayName'> | null;
+            lastFetchedAt?: MangaType['lastFetchedAt'];
+            latestUploadedChapter?: { uploadDate: string } | null;
         };
     mode: MangaLocationState['mode'];
 }) => {
@@ -292,6 +295,18 @@ export const MangaDetails = ({
                             />
                         )}
                         <Metadata title={t`Status`} value={t(MANGA_STATUS_TO_TRANSLATION[manga.status])} />
+                        {Number(manga.latestUploadedChapter?.uploadDate) > 0 && (
+                            <Metadata
+                                title={t`Latest chapter`}
+                                value={getDateString(Number(manga.latestUploadedChapter?.uploadDate))}
+                            />
+                        )}
+                        {Number(manga.lastFetchedAt) > 0 && (
+                            <Metadata
+                                title={t`Checked`}
+                                value={getDateString(Number(manga.lastFetchedAt) * 1000, true)}
+                            />
+                        )}
                         <Metadata
                             title={t`Source`}
                             value={

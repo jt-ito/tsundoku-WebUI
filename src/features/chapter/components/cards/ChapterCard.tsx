@@ -57,7 +57,8 @@ type TChapter = ChapterIdInfo &
     ChapterScanlatorInfo &
     ChapterNameInfo &
     ChapterSourceOrderInfo &
-    Pick<ChapterType, 'uploadDate'>;
+    Pick<ChapterType, 'uploadDate'> &
+    Partial<Pick<ChapterType, 'lastPageRead' | 'pageCount'>>;
 
 interface IProps {
     mode?: 'manga.page' | 'reader';
@@ -98,6 +99,13 @@ export const ChapterCard = memo((props: IProps) => {
 
     const { isDownloaded } = chapter;
     const isSavedToDevice = useIsChapterSaved(chapter.id);
+
+    // where the reading stopped, for a chapter that was started and not finished (the page count is 0 until the pages are known)
+    const { lastPageRead = 0, pageCount = 0 } = chapter;
+    const progressText =
+        !chapter.isRead && lastPageRead > 0 && pageCount > 0
+            ? ` — ${t`Page ${Math.min(lastPageRead + 1, pageCount)}/${pageCount}`}`
+            : '';
 
     const handleClick = (event: MouseEvent | TouchEvent) => {
         if (!isSelecting) {
@@ -153,7 +161,7 @@ export const ChapterCard = memo((props: IProps) => {
                                     secondaryText={chapter.scanlator}
                                     ternaryText={`${getDateString(Number(chapter.uploadDate ?? 0), true)}${
                                         isDownloaded ? ` — ${t`Downloaded`}` : ''
-                                    }`}
+                                    }${progressText}`}
                                     infoIcons={
                                         (chapter.isBookmarked || isSavedToDevice) && (
                                             <>
