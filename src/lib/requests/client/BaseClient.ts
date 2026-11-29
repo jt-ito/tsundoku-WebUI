@@ -113,9 +113,13 @@ export abstract class BaseClient<Client, ClientConfig, Fetcher> {
     private static getBaseUrl(): string {
         const { hostname, port, protocol } = window.location;
 
-        const defaultUrl = import.meta.env.DEV
-            ? import.meta.env.VITE_SERVER_URL_DEFAULT
-            : `${protocol}//${hostname}${port.length ? `:${port}` : ''}`;
+        const origin = `${protocol}//${hostname}${port.length ? `:${port}` : ''}`;
+        // "same-origin": the Vite dev server proxies /api to the real server (DEV_API_PROXY_TARGET in .env)
+        const devUrl =
+            import.meta.env.VITE_SERVER_URL_DEFAULT === 'same-origin'
+                ? origin
+                : import.meta.env.VITE_SERVER_URL_DEFAULT;
+        const defaultUrl = import.meta.env.DEV ? devUrl : origin;
 
         const serverBaseURL = AppStorage.local.getItemParsed(BaseClient.BASE_URL_KEY, defaultUrl);
 

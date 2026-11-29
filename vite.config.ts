@@ -6,7 +6,9 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
+import fs from 'fs';
 import path from 'path';
+import { parse as parseEnv } from 'dotenv';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react-swc';
 import legacy from '@vitejs/plugin-legacy';
@@ -40,7 +42,15 @@ const createCacheFirstRuntimeCache = (cache: Omit<RuntimeCaching, 'handler'>): R
     },
 });
 
+// Dev only: proxy the API through the Vite server so the browser sees one origin (no CORS). The .env file is read
+// again here (not only through process.env) so that changing it takes effect when Vite restarts on a config change.
+const devEnv = fs.existsSync('.env') ? parseEnv(fs.readFileSync('.env')) : {};
+const devApiProxyTarget = devEnv.DEV_API_PROXY_TARGET || process.env.DEV_API_PROXY_TARGET;
+
 export default defineConfig(({ command }) => ({
+    define: devApiProxyTarget
+        ? { 'import.meta.env.VITE_SERVER_URL_DEFAULT': JSON.stringify('same-origin') }
+        : undefined,
     base: command === 'serve' ? process.env.VITE_SUBPATH || './' : './',
     build: {
         outDir: 'build',
@@ -48,6 +58,7 @@ export default defineConfig(({ command }) => ({
     server: {
         port: Number(process.env.PORT),
         allowedHosts: process.env.ALLOWED_HOSTS?.split(',').map((s) => s.trim()),
+        proxy: devApiProxyTarget ? { '/api': { target: devApiProxyTarget, changeOrigin: true, ws: true } } : undefined,
     },
     resolve: {
         tsconfigPaths: true,
