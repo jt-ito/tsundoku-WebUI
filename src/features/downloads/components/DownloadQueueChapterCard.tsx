@@ -6,135 +6,119 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
-import DragHandle from '@mui/icons-material/DragHandle';
-import Card from '@mui/material/Card';
-import CardActionArea from '@mui/material/CardActionArea';
-import IconButton from '@mui/material/IconButton';
-import { memo, useState } from 'react';
+import type { CSSProperties } from 'react';
+import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import { useLingui } from '@lingui/react/macro';
-import { CustomTooltip } from '@/base/components/CustomTooltip.tsx';
-import { ChapterDownloadRetryButton } from '@/features/chapter/components/buttons/ChapterDownloadRetryButton.tsx';
-import { ChapterCardMetadata } from '@/features/chapter/components/cards/ChapterCardMetadata.tsx';
-import { MUIUtil } from '@/lib/mui/MUI.util.ts';
-import { ListCardContent } from '@/base/components/lists/cards/ListCardContent.tsx';
+import {
+    ArrowDownToLine,
+    ArrowUpToLine,
+    EllipsisVertical,
+    GripVertical,
+    ListEnd,
+    ListStart,
+    RotateCw,
+    X,
+} from 'lucide-react';
 import { AppRoutes } from '@/base/AppRoute.constants.ts';
 import type { ChapterDownloadStatus } from '@/features/chapter/Chapter.types.ts';
-import { MediaQuery } from '@/base/utils/MediaQuery.tsx';
-import MoreVertIcon from '@mui/icons-material/MoreVert';
-import MenuItem from '@mui/material/MenuItem';
-import Menu from '@mui/material/Menu';
-import { DownloadStateIndicatorLinear } from '@/base/components/downloads/DownloadStateIndicatorLinear.tsx';
-import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
 import { DownloadState } from '@/lib/graphql/generated/graphql-base.types.ts';
+import { requestManager } from '@/lib/requests/RequestManager.ts';
+import { makeToast } from '@/base/utils/Toast.ts';
+import { getErrorMessage } from '@/lib/HelperFunctions.ts';
+import { IconButton, Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@/ui/components/primitives.tsx';
+import s from '@/ui/downloads/downloads.module.css';
 
 interface ActionProps {
     reorderDownloads: (download: ChapterDownloadStatus, mode: 'top' | 'bottom', series?: boolean) => void;
     cancelDownloads: (download: ChapterDownloadStatus, series?: boolean) => void;
 }
 
-const ActionMenu = ({
-    open,
-    download,
-    reorderDownloads,
-    cancelDownloads,
-    anchorEl,
-}: {
-    open: boolean;
-    download: ChapterDownloadStatus;
-    anchorEl: Element | null;
-} & ActionProps) => {
-    const { t } = useLingui();
-
-    return (
-        <Menu open={open} anchorEl={anchorEl}>
-            <MenuItem onClick={() => reorderDownloads(download, 'top')}>{t`Move to top`}</MenuItem>
-            <MenuItem onClick={() => reorderDownloads(download, 'top', true)}>{t`Move series to top`}</MenuItem>
-            <MenuItem onClick={() => reorderDownloads(download, 'bottom')}>{t`Move to bottom`}</MenuItem>
-            <MenuItem onClick={() => reorderDownloads(download, 'bottom', true)}>{t`Move series to bottom`}</MenuItem>
-            <MenuItem onClick={() => cancelDownloads(download)}>{t`Cancel`}</MenuItem>
-            <MenuItem onClick={() => cancelDownloads(download, true)}>{t`Cancel all for this series`}</MenuItem>
-        </Menu>
-    );
-};
-
+/** a chapter waiting in (or going through) the download queue; drag it by the handle to reorder */
 export const DownloadQueueChapterCard = memo(
     ({ item, reorderDownloads, cancelDownloads }: { item: ChapterDownloadStatus } & ActionProps) => {
         const { t } = useLingui();
-        const preventMobileContextMenu = MediaQuery.usePreventMobileContextMenu();
+        const { chapter, manga, state, progress } = item;
+        const isError = state === DownloadState.Error;
+        const isDownloading = state === DownloadState.Downloading || progress >= 0.1;
+        const pages = chapter.pageCount;
 
-        const [anchorEl, setAnchorEl] = useState<Element | null>(null);
-
-        const [actionMenuOpen, setActionMenuOpen] = useState(false);
+        let status: string | null = null;
+        if (isError) {
+            status = t`Failed`;
+        } else if (isDownloading && pages) {
+            status = `${Math.round(pages * progress)}/${pages}`;
+        } else if (!isDownloading) {
+            status = t`Waiting`;
+        }
 
         return (
-            <Card>
-                <CardActionArea
-                    component={Link}
-                    to={AppRoutes.manga.path(item.manga.id)}
-                    onContextMenu={preventMobileContextMenu}
-                    sx={MediaQuery.preventMobileContextMenuSx()}
+            <div className={s.row}>
+                <GripVertical className={s.handle} aria-hidden />
+                <Link
+                    to={AppRoutes.manga.path(manga.id)}
+                    className={s.body}
+                    style={{ color: 'inherit', textDecoration: 'none' }}
                 >
-                    <ListCardContent>
-                        <IconButton {...MUIUtil.preventRippleProp()} sx={{ pointerEvents: 'none' }}>
-                            <DragHandle />
+                    <span className={s.title}>{manga.title}</span>
+                    <span className={s.detail}>
+                        <span>{chapter.name}</span>
+                        {chapter.scanlator && <span className={s.faint}>{chapter.scanlator}</span>}
+                    </span>
+                    <span className={s.progressRow}>
+                        <span className={s.track}>
+                            <span
+                                className={s.fill}
+                                data-error={isError || undefined}
+                                style={{ '--p': `${Math.round((isError ? 1 : progress) * 100)}%` } as CSSProperties}
+                            />
+                        </span>
+                        <span className={`${s.count} ${isError ? s.error : ''}`}>{status}</span>
+                    </span>
+                </Link>
+                {isError && (
+                    <IconButton
+                        label={t`Retry`}
+                        onClick={() =>
+                            requestManager
+                                .addChapterToDownloadQueue(chapter.id)
+                                .response.catch((e) =>
+                                    makeToast(t`Could not retry the download`, 'error', getErrorMessage(e)),
+                                )
+                        }
+                    >
+                        <RotateCw />
+                    </IconButton>
+                )}
+                <Menu>
+                    <MenuTrigger asChild>
+                        <IconButton label={t`Queue actions for ${chapter.name}`} tooltip={false}>
+                            <EllipsisVertical />
                         </IconButton>
-                        <Stack
-                            sx={{
-                                flexGrow: 1,
-                                flexShrink: 1,
-                                gap: 1,
-                            }}
-                        >
-                            <Stack sx={{ flexDirection: 'row', alignItems: 'end', flexWrap: 'wrap' }}>
-                                <ChapterCardMetadata
-                                    title={item.manga.title}
-                                    secondaryText={item.chapter.scanlator}
-                                    ternaryText={item.chapter.name}
-                                />
-                                <Typography sx={{ pb: 1, flexGrow: 1, textAlign: 'end' }} variant="caption">
-                                    {(() => {
-                                        if (item.state === DownloadState.Error) {
-                                            return t`Error`;
-                                        }
-
-                                        const isDownloading =
-                                            item.state === DownloadState.Downloading || item.progress >= 0.1;
-                                        if (!isDownloading) {
-                                            return null;
-                                        }
-
-                                        return `${(item.chapter.pageCount * item.progress).toFixed()}/${item.chapter.pageCount}`;
-                                    })()}
-                                </Typography>
-                            </Stack>
-                            <DownloadStateIndicatorLinear chapterId={item.chapter.id} />
-                        </Stack>
-                        <ChapterDownloadRetryButton chapterId={item.chapter.id} />
-                        <CustomTooltip title={t`Delete`}>
-                            <IconButton
-                                ref={setAnchorEl}
-                                {...MUIUtil.preventRippleProp()}
-                                onClick={(e) => {
-                                    e.preventDefault();
-                                    e.stopPropagation();
-                                    setActionMenuOpen(!actionMenuOpen);
-                                }}
-                            >
-                                <MoreVertIcon />
-                                <ActionMenu
-                                    open={actionMenuOpen}
-                                    download={item}
-                                    reorderDownloads={reorderDownloads}
-                                    cancelDownloads={cancelDownloads}
-                                    anchorEl={anchorEl}
-                                />
-                            </IconButton>
-                        </CustomTooltip>
-                    </ListCardContent>
-                </CardActionArea>
-            </Card>
+                    </MenuTrigger>
+                    <MenuContent>
+                        <MenuItem icon={<ArrowUpToLine />} onSelect={() => reorderDownloads(item, 'top')}>
+                            {t`Move to top`}
+                        </MenuItem>
+                        <MenuItem icon={<ListStart />} onSelect={() => reorderDownloads(item, 'top', true)}>
+                            {t`Move series to top`}
+                        </MenuItem>
+                        <MenuItem icon={<ArrowDownToLine />} onSelect={() => reorderDownloads(item, 'bottom')}>
+                            {t`Move to bottom`}
+                        </MenuItem>
+                        <MenuItem icon={<ListEnd />} onSelect={() => reorderDownloads(item, 'bottom', true)}>
+                            {t`Move series to bottom`}
+                        </MenuItem>
+                        <MenuSeparator />
+                        <MenuItem icon={<X />} danger onSelect={() => cancelDownloads(item)}>
+                            {t`Cancel`}
+                        </MenuItem>
+                        <MenuItem icon={<X />} danger onSelect={() => cancelDownloads(item, true)}>
+                            {t`Cancel all for this series`}
+                        </MenuItem>
+                    </MenuContent>
+                </Menu>
+            </div>
         );
     },
 );

@@ -6,17 +6,13 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
-import IconButton from '@mui/material/IconButton';
-import Typography from '@mui/material/Typography';
-import { StyledGroupHeader } from '@/base/components/virtuoso/StyledGroupHeader.tsx';
-import { MUIUtil } from '@/lib/mui/MUI.util.ts';
-import DragHandle from '@mui/icons-material/DragHandle';
-import Stack from '@mui/material/Stack';
 import type { Ref } from 'react';
+import { GripVertical } from 'lucide-react';
+import s from '@/ui/downloads/downloads.module.css';
 
+/** a series in the queue: its name, how many chapters are waiting, and the handle to drag the whole series */
 export const DownloadGroupHeader = ({
     ref,
-    sourceIndex,
     title,
     language,
     itemCount,
@@ -27,25 +23,14 @@ export const DownloadGroupHeader = ({
     language: string | undefined;
     itemCount: number;
 }) => (
-    <StyledGroupHeader
-        ref={ref}
-        isFirstItem={!sourceIndex}
-        sx={{
-            flexDirection: 'row',
-            gap: 1,
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            pr: 2,
-        }}
-    >
-        <Stack>
-            <Typography variant="h5" component="h2">
-                {title} ({itemCount})
-            </Typography>
-            {!!language && <Typography variant="body1">{language}</Typography>}
-        </Stack>
-        <IconButton {...MUIUtil.preventRippleProp()} sx={{ pointerEvents: 'none' }}>
-            <DragHandle />
-        </IconButton>
-    </StyledGroupHeader>
+    <div ref={ref} className={s.groupHeader}>
+        <div>
+            <h2 className={s.groupTitle}>
+                {title}
+                <span className={s.groupCount}>{itemCount}</span>
+            </h2>
+            {!!language && <span className={s.groupLanguage}>{language}</span>}
+        </div>
+        <GripVertical className={s.handle} aria-hidden />
+    </div>
 );

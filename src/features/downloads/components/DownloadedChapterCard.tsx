@@ -6,30 +6,25 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
-import Box from '@mui/material/Box';
-import Card from '@mui/material/Card';
-import CardActionArea from '@mui/material/CardActionArea';
-import Checkbox from '@mui/material/Checkbox';
-import Stack from '@mui/material/Stack';
-import { Link } from 'react-router-dom';
 import { memo } from 'react';
+import { Link } from 'react-router-dom';
+import { useLingui } from '@lingui/react/macro';
+import { Check, Download } from 'lucide-react';
 import type { ChapterHistoryListFieldsFragment } from '@/lib/graphql/generated/graphql.ts';
 import { AppRoutes } from '@/base/AppRoute.constants.ts';
 import { Chapters } from '@/features/chapter/services/Chapters.ts';
-import { ChapterCardThumbnail } from '@/features/chapter/components/cards/ChapterCardThumbnail.tsx';
-import { ChapterCardMetadata } from '@/features/chapter/components/cards/ChapterCardMetadata.tsx';
-import { ChapterDownloadButton } from '@/features/chapter/components/buttons/ChapterDownloadButton.tsx';
-import { ListCardContent } from '@/base/components/lists/cards/ListCardContent';
-import { ReaderService } from '@/features/reader/services/ReaderService.ts';
 import { DownloadLocationLabels } from '@/features/downloads/components/DownloadLocationLabels.tsx';
+import { ReaderService } from '@/features/reader/services/ReaderService.ts';
 import { useIsChapterSaved } from '@/features/offline/OfflineStorage.ts';
+import { Mangas } from '@/features/manga/services/Mangas.ts';
+import { requestManager } from '@/lib/requests/RequestManager.ts';
+import { makeToast } from '@/base/utils/Toast.ts';
+import { getErrorMessage } from '@/lib/HelperFunctions.ts';
+import { CoverImage } from '@/ui/components/CoverImage.tsx';
+import { cx, IconButton } from '@/ui/components/primitives.tsx';
+import s from '@/ui/downloads/downloads.module.css';
 
-/**
- * A chapter that was downloaded to the server and/or saved on this device, with the manga it belongs to.
- *
- * @param selected null: nothing is selected, a click opens the chapter. Else whether this chapter is selected, a click
- * selects it. Ctrl/cmd + click selects one chapter, shift + click everything from the last one that was clicked.
- */
+/** a downloaded chapter: tap reads it, ctrl/cmd/shift-click (or tap in selection mode) selects it */
 export const DownloadedChapterCard = memo(
     ({
         chapter,
@@ -40,60 +35,59 @@ export const DownloadedChapterCard = memo(
         selected: boolean | null;
         onSelect: (chapterId: number, selected: boolean, selectRange: boolean) => void;
     }) => {
+        const { t } = useLingui();
         const { manga } = chapter;
         const isOnDevice = useIsChapterSaved(chapter.id);
+        const queued = Chapters.useDownloadStatusFromCache(chapter.id);
+        const canDownloadToServer = !chapter.isDownloaded && !queued;
 
         return (
-            <Card>
-                <CardActionArea
-                    component={Link}
-                    to={AppRoutes.reader.path(manga.id, chapter.sourceOrder)}
-                    state={Chapters.getReaderOpenChapterLocationState(chapter)}
-                    onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-
-                        const isRangeClick = e.shiftKey;
-                        if (selected !== null || isRangeClick || e.ctrlKey || e.metaKey) {
-                            onSelect(chapter.id, isRangeClick || !selected, isRangeClick);
-                            return;
-                        }
-
-                        ReaderService.openReader(chapter);
-                    }}
-                    sx={{
-                        color: (theme) => theme.palette.text[chapter.isRead ? 'disabled' : 'primary'],
-                        // shift + click would select the text between the two cards
-                        userSelect: 'none',
-                    }}
-                >
-                    <ListCardContent sx={{ justifyContent: 'space-between' }}>
-                        <Box sx={{ display: 'flex', flexGrow: 1, gap: 1, alignItems: 'center', minWidth: 0 }}>
-                            <ChapterCardThumbnail
-                                mangaId={manga.id}
-                                sourceId={manga.sourceId}
-                                mangaTitle={manga.title}
-                                thumbnailUrl={manga.thumbnailUrl}
-                                thumbnailUrlLastFetched={manga.thumbnailUrlLastFetched}
-                            />
-
-                            <Stack sx={{ minWidth: 0, gap: 0.5 }}>
-                                <ChapterCardMetadata
-                                    title={manga.title}
-                                    secondaryText={chapter.scanlator}
-                                    ternaryText={chapter.name}
-                                />
-                                <DownloadLocationLabels isOnServer={chapter.isDownloaded} isOnDevice={isOnDevice} />
-                            </Stack>
-                        </Box>
-                        {selected === null ? (
-                            <ChapterDownloadButton chapterId={chapter.id} isDownloaded={chapter.isDownloaded} />
-                        ) : (
-                            <Checkbox checked={selected} />
-                        )}
-                    </ListCardContent>
-                </CardActionArea>
-            </Card>
+            <Link
+                to={AppRoutes.reader.path(manga.id, chapter.sourceOrder)}
+                state={Chapters.getReaderOpenChapterLocationState(chapter)}
+                className={cx(s.row, chapter.isRead && s.read, !!selected && s.rowSelected)}
+                aria-selected={selected ?? undefined}
+                onClick={(e) => {
+                    e.preventDefault();
+                    const isRange = e.shiftKey;
+                    if (selected !== null || isRange || e.ctrlKey || e.metaKey) {
+                        onSelect(chapter.id, isRange || !selected, isRange);
+                        return;
+                    }
+                    ReaderService.openReader(chapter);
+                }}
+            >
+                {selected !== null && (
+                    <span className={cx(s.checkbox, selected && s.checkboxOn)} aria-hidden>
+                        {selected && <Check />}
+                    </span>
+                )}
+                <CoverImage src={Mangas.getThumbnailUrl(manga)} alt="" className={s.cover} />
+                <span className={s.body}>
+                    <span className={s.title}>{manga.title}</span>
+                    <span className={s.detail}>
+                        <span>{chapter.name}</span>
+                        {chapter.scanlator && <span className={s.faint}>{chapter.scanlator}</span>}
+                    </span>
+                    <DownloadLocationLabels isOnServer={chapter.isDownloaded} isOnDevice={isOnDevice} />
+                </span>
+                {selected === null && canDownloadToServer && (
+                    <IconButton
+                        label={t`Download to the server`}
+                        onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            requestManager
+                                .addChapterToDownloadQueue(chapter.id)
+                                .response.catch((error) =>
+                                    makeToast(t`Could not start the download`, 'error', getErrorMessage(error)),
+                                );
+                        }}
+                    >
+                        <Download />
+                    </IconButton>
+                )}
+            </Link>
         );
     },
 );

@@ -6,52 +6,52 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
-import Tab from '@mui/material/Tab';
 import { StringParam, useQueryParam } from 'use-query-params';
 import { useLingui } from '@lingui/react/macro';
-import { TabPanel } from '@/base/components/tabs/TabPanel.tsx';
-import { TabsWrapper } from '@/base/components/tabs/TabsWrapper.tsx';
-import { TabsMenu } from '@/base/components/tabs/TabsMenu.tsx';
-import { OffsetComponentWithContainer } from '@/base/OffsetComponent.tsx';
+import { CheckCircle2, ListOrdered } from 'lucide-react';
 import { useAppTitle } from '@/features/navigation-bar/hooks/useAppTitle.ts';
-import { GROUPED_VIRTUOSO_Z_INDEX } from '@/lib/virtuoso/Virtuoso.constants.ts';
 import { SearchParam } from '@/base/Base.types.ts';
 import { DownloadsTab } from '@/features/downloads/Downloads.types.ts';
 import { DownloadQueue } from '@/features/downloads/screens/DownloadQueue.tsx';
 import { DownloadedChapters } from '@/features/downloads/screens/DownloadedChapters.tsx';
+import { requestManager } from '@/lib/requests/RequestManager.ts';
+import { Pill, Segmented } from '@/ui/components/primitives.tsx';
+import s from '@/ui/downloads/downloads.module.css';
 
-/** The downloads: what is still to come (the queue of the server) and what was downloaded before. */
 export const Downloads = () => {
     const { t } = useLingui();
-
     useAppTitle(t`Downloads`);
-
-    const [tabSearchParam, setTabSearchParam] = useQueryParam(SearchParam.TAB, StringParam, {});
-    const tab = tabSearchParam === DownloadsTab.DOWNLOADED ? DownloadsTab.DOWNLOADED : DownloadsTab.QUEUE;
+    const [tabParam, setTabParam] = useQueryParam(SearchParam.TAB, StringParam, {});
+    const tab = tabParam === DownloadsTab.DOWNLOADED ? DownloadsTab.DOWNLOADED : DownloadsTab.QUEUE;
+    const queueCount = requestManager.useGetDownloadStatus().data?.downloadStatus.queue.length ?? 0;
 
     return (
-        <TabsWrapper>
-            <OffsetComponentWithContainer
-                sx={{ zIndex: 2 }}
-                component={
-                    <TabsMenu
-                        sx={{ zIndex: GROUPED_VIRTUOSO_Z_INDEX }}
-                        variant="fullWidth"
-                        value={tab}
-                        onChange={(_, newTab) => setTabSearchParam(newTab, 'replaceIn')}
-                    >
-                        <Tab value={DownloadsTab.QUEUE} sx={{ textTransform: 'none' }} label={t`Queue`} />
-                        <Tab value={DownloadsTab.DOWNLOADED} sx={{ textTransform: 'none' }} label={t`Downloaded`} />
-                    </TabsMenu>
-                }
-            >
-                <TabPanel index={DownloadsTab.QUEUE} currentIndex={tab}>
-                    <DownloadQueue />
-                </TabPanel>
-                <TabPanel index={DownloadsTab.DOWNLOADED} currentIndex={tab}>
-                    <DownloadedChapters />
-                </TabPanel>
-            </OffsetComponentWithContainer>
-        </TabsWrapper>
+        <>
+            <div className={s.switch}>
+                <Segmented<DownloadsTab>
+                    label={t`Downloads`}
+                    value={tab}
+                    onChange={(value) => setTabParam(value, 'replaceIn')}
+                    options={[
+                        {
+                            value: DownloadsTab.QUEUE,
+                            label: (
+                                <>
+                                    {t`Queue`}
+                                    {queueCount > 0 && (
+                                        <Pill tone="accent" className="tsu-num">
+                                            {queueCount}
+                                        </Pill>
+                                    )}
+                                </>
+                            ),
+                            icon: <ListOrdered />,
+                        },
+                        { value: DownloadsTab.DOWNLOADED, label: t`Downloaded`, icon: <CheckCircle2 /> },
+                    ]}
+                />
+            </div>
+            {tab === DownloadsTab.QUEUE ? <DownloadQueue /> : <DownloadedChapters />}
+        </>
     );
 };

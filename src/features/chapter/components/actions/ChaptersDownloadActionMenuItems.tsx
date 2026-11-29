@@ -9,8 +9,6 @@
 import type { MessageDescriptor } from '@lingui/core';
 import MenuItem from '@mui/material/MenuItem';
 import Box from '@mui/material/Box';
-import ToggleButton from '@mui/material/ToggleButton';
-import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import Typography from '@mui/material/Typography';
 import { useLingui } from '@lingui/react/macro';
 import { msg } from '@lingui/core/macro';
@@ -22,6 +20,9 @@ import type { MangaIdInfo } from '@/features/manga/Manga.types.ts';
 import { DownloadDestination } from '@/features/downloads/Downloads.types.ts';
 import { useLocalStorage } from '@/base/hooks/useStorage.tsx';
 import { OfflineStorage } from '@/features/offline/OfflineStorage.ts';
+import { HardDrive, Layers, Smartphone } from 'lucide-react';
+import { Segmented } from '@/ui/components/primitives.tsx';
+import styles from '@/ui/components/primitives.module.css';
 
 const DOWNLOAD_OPTIONS: {
     title: MessageDescriptor;
@@ -97,28 +98,24 @@ export const ChaptersDownloadActionMenuItems = ({
     return (
         <>
             {canSaveOnDevice && (
-                <Box sx={{ px: 2, pt: 0.5, pb: 1 }}>
-                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block', pb: 0.5 }}>
+                <Box sx={{ px: 1.5, pt: 1, pb: 1 }}>
+                    <Typography
+                        variant="caption"
+                        sx={{ display: 'block', pb: 0.75, color: 'var(--text-faint)', fontWeight: 500 }}
+                    >
                         {t`Download to`}
                     </Typography>
-                    <ToggleButtonGroup
-                        exclusive
-                        fullWidth
-                        size="small"
-                        color="primary"
+                    <Segmented<DownloadDestination>
+                        label={t`Download to`}
+                        className={styles.fullWidth}
                         value={destination}
-                        onChange={(_, value: DownloadDestination | null) => value && setDestination(value)}
-                    >
-                        <ToggleButton value={DownloadDestination.SERVER} sx={{ textTransform: 'none' }}>
-                            {t`Server`}
-                        </ToggleButton>
-                        <ToggleButton value={DownloadDestination.DEVICE} sx={{ textTransform: 'none' }}>
-                            {t`This device`}
-                        </ToggleButton>
-                        <ToggleButton value={DownloadDestination.BOTH} sx={{ textTransform: 'none' }}>
-                            {t`Both`}
-                        </ToggleButton>
-                    </ToggleButtonGroup>
+                        onChange={setDestination}
+                        options={[
+                            { value: DownloadDestination.DEVICE, label: t`This device`, icon: <Smartphone /> },
+                            { value: DownloadDestination.SERVER, label: t`Server`, icon: <HardDrive /> },
+                            { value: DownloadDestination.BOTH, label: t`Both`, icon: <Layers /> },
+                        ]}
+                    />
                 </Box>
             )}
             {DOWNLOAD_OPTIONS.map(({ title, getCount, onlyUnread, isDownloadAhead }) => (

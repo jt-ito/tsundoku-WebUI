@@ -6,33 +6,18 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
-import Card from '@mui/material/Card';
-import CardActionArea from '@mui/material/CardActionArea';
-import Typography from '@mui/material/Typography';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { StringParam, useQueryParam } from 'use-query-params';
-import Box from '@mui/material/Box';
-import Stack from '@mui/material/Stack';
-import Button from '@mui/material/Button';
-import PushPinIcon from '@mui/icons-material/PushPin';
-import DoneAllIcon from '@mui/icons-material/DoneAll';
-import FilterListIcon from '@mui/icons-material/FilterList';
-import { useElementSize } from '@mantine/hooks';
-import IconButton from '@mui/material/IconButton';
-import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import { d } from 'koration';
 import { useLingui } from '@lingui/react/macro';
 import { requestManager } from '@/lib/requests/RequestManager.ts';
 import { AppbarSearch } from '@/base/components/AppbarSearch.tsx';
 import { useDebounce } from '@/base/hooks/useDebounce.ts';
 import type { MangaCardProps, MangaIdInfo } from '@/features/manga/Manga.types.ts';
-import { EmptyView } from '@/base/components/feedback/EmptyView.tsx';
 import { STABLE_EMPTY_ARRAY, STABLE_EMPTY_OBJECT } from '@/base/Base.constants.ts';
 import { defaultPromiseErrorHandler } from '@/lib/DefaultPromiseErrorHandler.ts';
-import { LoadingPlaceholder } from '@/base/components/feedback/LoadingPlaceholder.tsx';
 import { BaseMangaGrid } from '@/features/manga/components/BaseMangaGrid.tsx';
-import { EmptyViewAbsoluteCentered } from '@/base/components/feedback/EmptyViewAbsoluteCentered.tsx';
 import { translateExtensionLanguage } from '@/features/extension/Extensions.utils.ts';
 import { AppRoutes } from '@/base/AppRoute.constants.ts';
 import { getErrorMessage } from '@/lib/HelperFunctions.ts';
@@ -51,8 +36,6 @@ import {
 import { useAppTitleAndAction } from '@/features/navigation-bar/hooks/useAppTitleAndAction.ts';
 import { getSourceMetadata } from '@/features/source/services/SourceMetadata.ts';
 import { makeToast } from '@/base/utils/Toast.ts';
-import { CustomTooltip } from '@/base/components/CustomTooltip.tsx';
-import { MUIUtil } from '@/lib/mui/MUI.util.ts';
 import type { MetadataBrowseSettings } from '@/features/browse/Browse.types.ts';
 import { SourceLanguageSelect } from '@/features/source/components/SourceLanguageSelect.tsx';
 import { SearchParam } from '@/base/Base.types.ts';
@@ -65,6 +48,11 @@ import mapValues from 'lodash/fp/mapValues';
 import type { TMigratableSource } from '@/features/migration/Migration.types.ts';
 import { plural } from '@lingui/core/macro';
 import { getSearchQueryCandidates } from '@/features/global-search/GlobalSearch.util.ts';
+import { AlertTriangle, Check, ChevronRight, Pin } from 'lucide-react';
+import { useNavBarContext } from '@/features/navigation-bar/NavbarContext.tsx';
+import { SourceShelf } from '@/ui/source/SourceGrid.tsx';
+import { Button as UiButton, EmptyState, Segmented } from '@/ui/components/primitives.tsx';
+import sourceStyles from '@/ui/source/source.module.css';
 
 type SourceLoadingState = { isLoading: boolean; hasResults: boolean; emptySearch: boolean; error: any };
 type SourceToLoadingStateMap = Map<string, SourceLoadingState>;
@@ -232,59 +220,58 @@ const SourceSearchPreview = React.memo(
             return null;
         }
 
+        const isMigrateSelect = mode === 'migrate.select.single' || mode === 'migrate.select.bulk';
         return (
-            <Box sx={{ pb: 2 }}>
-                <Card sx={{ mb: 1 }}>
-                    <CardActionArea
-                        component={Link}
-                        to={AppRoutes.sources.children.browse.path(id, activeQuery)}
-                        state={AppRoutes.sources.children.browse.state({
-                            mode,
-                            mangaId,
-                        })}
-                        sx={{ p: 1, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
-                    >
-                        <Box>
-                            <Typography variant="h5">{name}</Typography>
-                            <Typography variant="caption">
-                                {translateExtensionLanguage(lang)}
-                                {libraryMangaCount &&
-                                    ` — ${plural(libraryMangaCount, {
-                                        one: '# entry in library',
-                                        other: '# entries in library',
-                                    })}`}
-                            </Typography>
-                            {!!searchString && activeQuery !== searchString && !!mangas.length && (
-                                <Typography variant="caption" component="div" color="text.secondary">
-                                    {t`No exact match, showing results for "${activeQuery}"`}
-                                </Typography>
-                            )}
-                        </Box>
-                        <CustomTooltip title={t`Show more`}>
-                            <IconButton {...MUIUtil.preventRippleProp()}>
-                                <ArrowForwardIcon />
-                            </IconButton>
-                        </CustomTooltip>
-                    </CardActionArea>
-                </Card>
-                {errorMessage ? (
-                    <EmptyView
-                        sx={{ alignItems: 'start', height: undefined }}
-                        noFaces
-                        message={errorMessage}
-                        messageExtra={getErrorMessage(error)}
-                        retry={
-                            error
-                                ? () =>
-                                      refetch(1).catch(
-                                          defaultPromiseErrorHandler(`SourceSearchPreview(${source.id})::refetch`),
-                                      )
-                                : undefined
-                        }
-                    />
-                ) : (
+            <section className={sourceStyles.preview}>
+                <Link
+                    to={AppRoutes.sources.children.browse.path(id, activeQuery)}
+                    state={AppRoutes.sources.children.browse.state({ mode, mangaId })}
+                    className={sourceStyles.previewHeader}
+                >
+                    <span className={sourceStyles.previewTitle}>
+                        <span className={sourceStyles.previewName}>{name}</span>
+                        <span className={sourceStyles.previewMeta}>
+                            {translateExtensionLanguage(lang)}
+                            {!!libraryMangaCount &&
+                                `, ${plural(libraryMangaCount, {
+                                    one: '# entry in library',
+                                    other: '# entries in library',
+                                })}`}
+                        </span>
+                        {!!searchString && activeQuery !== searchString && !!mangas.length && (
+                            <span className={sourceStyles.previewNote}>
+                                {t`No exact match, showing results for "${activeQuery}"`}
+                            </span>
+                        )}
+                    </span>
+                    <ChevronRight className={sourceStyles.previewArrow} aria-label={t`Show more`} />
+                </Link>
+                {errorMessage && (
+                    <div className={sourceStyles.previewMessage} data-error={error ? '' : undefined}>
+                        <span>
+                            {errorMessage}
+                            {error ? `: ${getErrorMessage(error)}` : ''}
+                        </span>
+                        {error && (
+                            <UiButton
+                                size="sm"
+                                variant="secondary"
+                                onClick={() =>
+                                    refetch(1).catch(
+                                        defaultPromiseErrorHandler(`SourceSearchPreview(${source.id})::refetch`),
+                                    )
+                                }
+                            >
+                                {t`Try again`}
+                            </UiButton>
+                        )}
+                    </div>
+                )}
+                {!errorMessage && !isMigrateSelect && (
+                    <SourceShelf mangas={mangas} isLoading={isSearching} mode={mode} label={name} />
+                )}
+                {!errorMessage && isMigrateSelect && (
                     <BaseMangaGrid
-                        // the key needs to include filters and query to force a re-render of the virtuoso grid to prevent https://github.com/petyosi/react-virtuoso/issues/1242
                         key={activeQuery}
                         gridWrapperProps={{ sx: { px: 0 } }}
                         mangas={mangas}
@@ -293,13 +280,12 @@ const SourceSearchPreview = React.memo(
                         loadMore={() => undefined}
                         horizontal
                         noFaces
-                        message={errorMessage}
                         inLibraryIndicator
                         mode={mode}
                         onMigrateSelect={onMigrateSelect}
                     />
                 )}
-            </Box>
+            </section>
         );
     },
 );
@@ -312,7 +298,7 @@ export const SearchAll = ({
     const { t } = useLingui();
     const navigate = useNavigate();
     const { state } = useLocation<RouteStateSourcesSearchAll>();
-    const { ref: filterHeaderRef, height: filterHeaderHeight } = useElementSize();
+    const { appBarHeight } = useNavBarContext();
 
     const { mangaId } = useParams<{ mangaId?: string }>() ?? STABLE_EMPTY_OBJECT;
     const [query] = useQueryParam(SearchParam.QUERY, StringParam);
@@ -417,106 +403,88 @@ export const SearchAll = ({
     );
 
     if (loading) {
-        return <LoadingPlaceholder />;
+        return (
+            <div className={sourceStyles.searchPage}>
+                <SourceShelf mangas={[]} isLoading label={t`Loading`} />
+            </div>
+        );
     }
 
     if (error) {
         return (
-            <EmptyViewAbsoluteCentered
-                message={t`Unable to load data`}
-                messageExtra={getErrorMessage(error)}
-                retry={() => refetch().catch(defaultPromiseErrorHandler('SearchAll::refetch'))}
-            />
+            <EmptyState
+                icon={<AlertTriangle />}
+                title={t`Could not load the sources`}
+                actions={
+                    <UiButton
+                        variant="primary"
+                        onClick={() => refetch().catch(defaultPromiseErrorHandler('SearchAll::refetch'))}
+                    >
+                        {t`Try again`}
+                    </UiButton>
+                }
+            >
+                {getErrorMessage(error)}
+            </EmptyState>
         );
     }
 
     return (
-        <Box sx={{ position: 'relative', px: 1, pb: 1 }}>
-            <Stack
-                ref={filterHeaderRef}
-                sx={{
-                    width: '100%',
-                    position: 'fixed',
-                    zIndex: 1,
-                    flexDirection: 'row',
-                    gap: 2,
-                    pt: 1,
-                    pb: 2,
-                    background: (theme) => theme.palette.background.default,
-                }}
-            >
+        <div className={sourceStyles.searchPage}>
+            <div className={sourceStyles.searchBar} style={{ top: appBarHeight }}>
                 {hasPinnedSources && (
-                    <>
-                        <Button
-                            startIcon={<PushPinIcon />}
-                            variant={shouldShowOnlyPinnedSources ? 'contained' : 'outlined'}
-                            onClick={() =>
-                                navigate(
-                                    {
-                                        pathname: '',
-                                        search: query ? `query=${query}` : '',
+                    <Segmented<string>
+                        label={t`Sources to search`}
+                        value={shouldShowOnlyPinnedSources ? 'pinned' : 'all'}
+                        onChange={(value) =>
+                            navigate(
+                                { pathname: '', search: query ? `query=${query}` : '' },
+                                {
+                                    replace: true,
+                                    state: {
+                                        ...state,
+                                        ...AppRoutes.sources.children.searchAll.state({
+                                            shouldShowOnlyPinnedSources: value === 'pinned',
+                                        }),
                                     },
-                                    {
-                                        replace: true,
-                                        state: {
-                                            ...state,
-                                            ...AppRoutes.sources.children.searchAll.state({
-                                                shouldShowOnlyPinnedSources: true,
-                                            }),
-                                        },
-                                    },
-                                )
-                            }
-                        >
-                            {t`Pinned`}
-                        </Button>
-                        <Button
-                            startIcon={<DoneAllIcon />}
-                            variant={!shouldShowOnlyPinnedSources ? 'contained' : 'outlined'}
-                            onClick={() =>
-                                navigate(
-                                    {
-                                        pathname: '',
-                                        search: query ? `query=${query}` : '',
-                                    },
-                                    {
-                                        replace: true,
-                                        state: {
-                                            ...state,
-                                            ...AppRoutes.sources.children.searchAll.state({
-                                                shouldShowOnlyPinnedSources: false,
-                                            }),
-                                        },
-                                    },
-                                )
-                            }
-                        >
-                            {t`All`}
-                        </Button>
-                    </>
+                                },
+                            )
+                        }
+                        options={[
+                            { value: 'pinned', label: t`Pinned`, icon: <Pin /> },
+                            { value: 'all', label: t`All` },
+                        ]}
+                    />
                 )}
-                <Button
-                    startIcon={<FilterListIcon />}
-                    variant={shouldShowOnlySourcesWithResults ? 'contained' : 'outlined'}
+                <button
+                    type="button"
+                    className={sourceStyles.toggle}
+                    aria-pressed={shouldShowOnlySourcesWithResults}
                     onClick={() =>
                         updateMetadataSettings('shouldShowOnlySourcesWithResults', !shouldShowOnlySourcesWithResults)
                     }
                 >
-                    {t`Has results`}
-                </Button>
-            </Stack>
-            <Box sx={{ pt: `${filterHeaderHeight}px` }}>
+                    {shouldShowOnlySourcesWithResults && <Check aria-hidden />}
+                    {t`Only with results`}
+                </button>
                 {!!query && !!searchSummary.total && (
-                    <Typography variant="caption" component="div" color="text.secondary" sx={{ pb: 1 }}>
+                    <span className={sourceStyles.summary} role="status">
                         {searchSummary.done < searchSummary.total
-                            ? t`Searching: ${searchSummary.done} of ${searchSummary.total} sources done`
-                            : t`Searched ${searchSummary.total} sources`}
-                        {` · ${searchSummary.withResults} `}
-                        {t`with results`}
-                        {!!searchSummary.failed && ` · ${searchSummary.failed} `}
-                        {!!searchSummary.failed && t`failed`}
-                    </Typography>
+                            ? t`${searchSummary.done} of ${searchSummary.total} sources searched`
+                            : plural(searchSummary.withResults, {
+                                  one: `# of ${searchSummary.total} sources has results`,
+                                  other: `# of ${searchSummary.total} sources have results`,
+                              })}
+                        {!!searchSummary.failed && (
+                            <span className={sourceStyles.summaryFailed}>
+                                {', '}
+                                {plural(searchSummary.failed, { one: '# failed', other: '# failed' })}
+                            </span>
+                        )}
+                    </span>
                 )}
+            </div>
+            <div>
                 {sourcesSortedByResult.map((source) => (
                     <SourceSearchPreview
                         key={source.id}
@@ -543,7 +511,7 @@ export const SearchAll = ({
                         mangaId={mangaId ? Number(mangaId) : undefined}
                     />
                 ))}
-            </Box>
-        </Box>
+            </div>
+        </div>
     );
 };

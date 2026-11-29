@@ -9,19 +9,12 @@
 import type { MessageDescriptor } from '@lingui/core';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import IconButton from '@mui/material/IconButton';
-import SettingsIcon from '@mui/icons-material/Settings';
 import { StringParam, useQueryParam } from 'use-query-params';
 import Link from '@mui/material/Link';
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
 import { styled } from '@mui/material/styles';
-import FavoriteIcon from '@mui/icons-material/Favorite';
-import NewReleasesIcon from '@mui/icons-material/NewReleases';
-import FilterListIcon from '@mui/icons-material/FilterList';
 import { useLingui } from '@lingui/react/macro';
 import { msg } from '@lingui/core/macro';
-import { CustomTooltip } from '@/base/components/CustomTooltip.tsx';
 import type { AbortableApolloUseMutationPaginatedResponse } from '@/lib/requests/RequestManager.ts';
 import { requestManager, SPECIAL_ED_SOURCES } from '@/lib/requests/RequestManager.ts';
 import { SourceGridLayout } from '@/features/source/components/SourceGridLayout.tsx';
@@ -47,8 +40,6 @@ import { useReloadIncompleteSourceFilters } from '@/features/source/hooks/useRel
 import type { IPos, RouteStateSourceBrowse, SourceIdInfo } from '@/features/source/Source.types.ts';
 import { SourceContentType } from '@/features/source/Source.types.ts';
 import { defaultPromiseErrorHandler } from '@/lib/DefaultPromiseErrorHandler.ts';
-import { EmptyView } from '@/base/components/feedback/EmptyView.tsx';
-import { EmptyViewAbsoluteCentered } from '@/base/components/feedback/EmptyViewAbsoluteCentered.tsx';
 import type { MangaIdInfo } from '@/features/manga/Manga.types.ts';
 import { GridLayout, SearchParam } from '@/base/Base.types';
 import { AppRoutes } from '@/base/AppRoute.constants.ts';
@@ -57,25 +48,16 @@ import { Sources } from '@/features/source/services/Sources.ts';
 import { STABLE_EMPTY_ARRAY, STABLE_EMPTY_OBJECT } from '@/base/Base.constants.ts';
 import { useAppTitleAndAction } from '@/features/navigation-bar/hooks/useAppTitleAndAction.ts';
 import { VirtuosoUtil } from '@/lib/virtuoso/Virtuoso.util.tsx';
-import { IconWebView } from '@/assets/icons/IconWebView.tsx';
 import { MigrationManager } from '@/features/migration/MigrationManager.ts';
 import { ReactRouter } from '@/lib/react-router/ReactRouter.ts';
 import type { FilterChangeInput } from '@/lib/graphql/generated/graphql-base.types.ts';
-import { OffsetComponent } from '@/base/OffsetComponent.tsx';
-import { ELEVATION, glassSurface } from '@/features/theme/services/ForkComponentOverrides.ts';
+import { Clock, Flame, Globe, Settings2, SlidersHorizontal } from 'lucide-react';
+import { useNavBarContext } from '@/features/navigation-bar/NavbarContext.tsx';
+import { SourceGrid } from '@/ui/source/SourceGrid.tsx';
+import { Button as UiButton, IconButton as UiIconButton, Segmented } from '@/ui/components/primitives.tsx';
+import sourceStyles from '@/ui/source/source.module.css';
 
 const DEFAULT_SOURCE: SourceIdInfo = { id: '-1' };
-
-const ContentTypeMenu = styled('div')(({ theme }) => ({
-    display: 'flex',
-    width: '100%',
-    padding: theme.spacing(1),
-    gap: theme.spacing(1),
-    ...glassSurface(theme.palette.background.default, 0.75, 14),
-    boxShadow: ELEVATION.sm,
-}));
-
-const ContentTypeButton = styled(Button)(() => ({}));
 
 const StyledGridWrapper = styled(Box)(() => ({
     minHeight: '100%',
@@ -220,6 +202,7 @@ const useSourceManga = (
 };
 
 export function SourceMangas() {
+    const { appBarHeight } = useNavBarContext();
     const { t } = useLingui();
 
     const { sourceId } = useParams<{ sourceId: string }>();
@@ -451,100 +434,105 @@ export function SourceMangas() {
         <>
             <AppbarSearch searchHistoryKey="source" />
             <SourceGridLayout />
-            <CustomTooltip title={t`Open in WebView`} disabled={!source?.homeUrl}>
-                <IconButton
-                    disabled={!source?.homeUrl}
-                    href={source?.homeUrl ? requestManager.getWebviewUrl(source?.homeUrl) : ''}
-                    rel="noreferrer"
-                    target="_blank"
-                    color="inherit"
-                >
-                    <IconWebView />
-                </IconButton>
-            </CustomTooltip>
+            <UiIconButton
+                label={t`Open in WebView`}
+                disabled={!source?.homeUrl}
+                onClick={() => source?.homeUrl && window.open(requestManager.getWebviewUrl(source.homeUrl), '_blank')}
+            >
+                <Globe />
+            </UiIconButton>
             {source?.isConfigurable && (
-                <CustomTooltip title={t`Settings`}>
-                    <IconButton
-                        onClick={() => navigate(AppRoutes.sources.children.configure.path(sourceId))}
-                        aria-label="display more actions"
-                        edge="end"
-                        color="inherit"
-                    >
-                        <SettingsIcon />
-                    </IconButton>
-                </CustomTooltip>
+                <UiIconButton
+                    label={t`Source settings`}
+                    onClick={() => navigate(AppRoutes.sources.children.configure.path(sourceId))}
+                >
+                    <Settings2 />
+                </UiIconButton>
             )}
         </>,
         [source],
     );
 
-    const EmptyViewComponent = mangas.length ? EmptyView : EmptyViewAbsoluteCentered;
-
     return (
         <StyledGridWrapper>
-            <OffsetComponent>
-                <ContentTypeMenu>
-                    <ContentTypeButton
-                        variant={contentType === SourceContentType.POPULAR ? 'contained' : 'outlined'}
-                        startIcon={<FavoriteIcon />}
-                        onClick={() => updateContentType(SourceContentType.POPULAR)}
-                    >
-                        {t`Popular`}
-                    </ContentTypeButton>
-                    {source?.supportsLatest === undefined || source.supportsLatest ? (
-                        <ContentTypeButton
-                            disabled={!source?.supportsLatest}
-                            variant={contentType === SourceContentType.LATEST ? 'contained' : 'outlined'}
-                            startIcon={<NewReleasesIcon />}
-                            onClick={() => updateContentType(SourceContentType.LATEST)}
-                        >
-                            {t`Latest`}
-                        </ContentTypeButton>
-                    ) : null}
-                    <ContentTypeButton
-                        variant={contentType === SourceContentType.SEARCH ? 'contained' : 'outlined'}
-                        startIcon={<FilterListIcon />}
-                        onClick={() => updateContentType(SourceContentType.SEARCH, query)}
-                    >
-                        {t`Filter`}
-                    </ContentTypeButton>
-                </ContentTypeMenu>
-            </OffsetComponent>
-            {(isLoading || !error || (!!error && !!mangas.length)) && (
-                <BaseMangaGrid
-                    // the key needs to include filters and query to force a re-render of the virtuoso grid to prevent https://github.com/petyosi/react-virtuoso/issues/1242
-                    key={gridKey}
-                    gridWrapperProps={{ sx: { px: 1, pb: 1 } }}
-                    mangas={mangas}
-                    hasNextPage={hasNextPage}
-                    loadMore={loadMore}
-                    message={message}
-                    messageExtra={messageExtra}
-                    isLoading={isLoading}
-                    gridLayout={sourceGridLayout}
-                    mode={mode}
-                    inLibraryIndicator
-                    onMigrateSelect={
-                        mangaId
-                            ? (match) => {
-                                  MigrationManager.selectManualMatch(mangaId, {
-                                      ...match,
-                                      sourceTitle: Sources.getFromCache(match.sourceId)?.displayName,
-                                      latestChapterNumber: undefined,
-                                  });
-                                  ReactRouter.navigate(AppRoutes.migrate.path);
+            <div className={sourceStyles.toolbar} style={{ top: appBarHeight }}>
+                <Segmented<string>
+                    label={t`Show`}
+                    value={String(contentType)}
+                    onChange={(value) => {
+                        const next = Number(value) as SourceContentType;
+                        updateContentType(next, next === SourceContentType.SEARCH ? query : undefined);
+                    }}
+                    options={[
+                        { value: String(SourceContentType.POPULAR), label: t`Popular`, icon: <Flame /> },
+                        ...(source?.supportsLatest === false
+                            ? []
+                            : [{ value: String(SourceContentType.LATEST), label: t`Latest`, icon: <Clock /> }]),
+                        { value: String(SourceContentType.SEARCH), label: t`Filter`, icon: <SlidersHorizontal /> },
+                    ]}
+                />
+            </div>
+            <div className={sourceStyles.content}>
+                {mode === 'source'
+                    ? (isLoading || !error || !!mangas.length) && (
+                          <SourceGrid
+                              // a new key when filters or the search change avoids https://github.com/petyosi/react-virtuoso/issues/12
+                              key={gridKey}
+                              mangas={mangas}
+                              hasNextPage={hasNextPage}
+                              loadMore={loadMore}
+                              isLoading={isLoading}
+                              layout={sourceGridLayout}
+                              mode={mode}
+                              emptyTitle={message ?? ''}
+                              emptyText={messageExtra}
+                          />
+                      )
+                    : (isLoading || !error || (!!error && !!mangas.length)) && (
+                          <BaseMangaGrid
+                              // the key needs to include filters and query to force a re-render of the virtuoso grid to prevent https://github.com/petyosi/react-virtuoso/issues/1242
+                              key={gridKey}
+                              gridWrapperProps={{ sx: { px: 1, pb: 1 } }}
+                              mangas={mangas}
+                              hasNextPage={hasNextPage}
+                              loadMore={loadMore}
+                              message={message}
+                              messageExtra={messageExtra}
+                              isLoading={isLoading}
+                              gridLayout={sourceGridLayout}
+                              mode={mode}
+                              inLibraryIndicator
+                              onMigrateSelect={
+                                  mangaId
+                                      ? (match) => {
+                                            MigrationManager.selectManualMatch(mangaId, {
+                                                ...match,
+                                                sourceTitle: Sources.getFromCache(match.sourceId)?.displayName,
+                                                latestChapterNumber: undefined,
+                                            });
+                                            ReactRouter.navigate(AppRoutes.migrate.path);
+                                        }
+                                      : undefined
                               }
-                            : undefined
-                    }
-                />
-            )}
-            {error && (
-                <EmptyViewComponent
-                    message={t`Unable to load data`}
-                    messageExtra={getErrorMessage(error)}
-                    retry={() => loadPage(lastPageNum).catch(defaultPromiseErrorHandler('SourceMangas::refetch'))}
-                />
-            )}
+                          />
+                      )}
+                {error && (
+                    <div className={sourceStyles.errorBar} role="alert">
+                        <span>
+                            {t`Could not load from the source`}: {getErrorMessage(error)}
+                        </span>
+                        <UiButton
+                            size="sm"
+                            variant="secondary"
+                            onClick={() =>
+                                loadPage(lastPageNum).catch(defaultPromiseErrorHandler('SourceMangas::refetch'))
+                            }
+                        >
+                            {t`Try again`}
+                        </UiButton>
+                    </div>
+                )}
+            </div>
             {contentType === SourceContentType.SEARCH && (
                 <SourceOptions
                     savedSearches={savedSearches}

@@ -56,7 +56,7 @@ export const LibraryDuplicates = () => {
             <PopupState variant="popover" popupId="library-dupliactes-settings">
                 {(popupState) => (
                     <>
-                        <IconButton {...bindTrigger(popupState)} color="inherit">
+                        <IconButton {...bindTrigger(popupState)} color="inherit" aria-label={t`Settings`}>
                             <SettingsIcon />
                         </IconButton>
                         <Menu {...bindMenu(popupState)}>
