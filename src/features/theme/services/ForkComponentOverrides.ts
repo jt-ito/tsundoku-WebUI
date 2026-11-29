@@ -9,377 +9,403 @@
 import type { Components, Theme } from '@mui/material/styles';
 import { alpha, keyframes } from '@mui/material/styles';
 
-const TACTILE_EASING = 'cubic-bezier(0.2, 0, 0, 1)';
+/*
+ * MUI components drawn with the design tokens of the new UI (src/ui/theme/tokens.css), so the screens that still use
+ * MUI (settings, reader overlays, dialogs) look like the rest. Colors are CSS variables: they follow light/dark, pure
+ * black and the accent without rebuilding the theme. A user theme's own component overrides still win (deep-merged on
+ * top in ThemeCreator).
+ */
 
-const dialogEnter = keyframes`
-    from { transform: translateY(10px) scale(0.96); }
-    to { transform: none; }
+const EASE = 'var(--ease-out)';
+
+const popIn = keyframes`
+    from { opacity: 0; transform: translateY(6px) scale(0.98); }
+    to { opacity: 1; transform: none; }
 `;
 
-const surfaceBorder = (theme: Theme) => `1px solid ${alpha(theme.palette.text.primary, 0.1)}`;
-
-// Layered elevation: a tight contact shadow plus a soft ambient one reads as depth, a single blur reads as flat.
+/** kept for older callers; maps to the token shadows */
 export const ELEVATION = {
-    sm: '0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 10px -2px rgba(0, 0, 0, 0.35)',
-    md: '0 2px 4px rgba(0, 0, 0, 0.32), 0 10px 22px -4px rgba(0, 0, 0, 0.42)',
-    lg: '0 4px 8px rgba(0, 0, 0, 0.34), 0 18px 38px -8px rgba(0, 0, 0, 0.55)',
-    xl: '0 8px 16px rgba(0, 0, 0, 0.36), 0 30px 60px -12px rgba(0, 0, 0, 0.62)',
+    sm: 'var(--shadow-sm)',
+    md: 'var(--shadow-md)',
+    lg: 'var(--shadow-lg)',
+    xl: 'var(--shadow-lg)',
 } as const;
 
-// hard 1px edge + soft falloff, for icons/labels sitting on translucent or dark chrome
-const ICON_SHADOW = 'drop-shadow(0 1px 0 rgba(0, 0, 0, 0.6)) drop-shadow(0 2px 5px rgba(0, 0, 0, 0.55))';
-const TEXT_SHADOW = '0 1px 0 rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.6)';
+/** kept for older callers; no glow in the new design */
+export const activeIconGlow = (_theme: Theme) => ({});
 
-/** Active nav destination glows in the accent color instead of getting a button box. Needs the item tagged `data-active`. */
-export const activeIconGlow = (theme: Theme) => ({
-    '& [data-active] .MuiSvgIcon-root': {
-        filter: `drop-shadow(0 0 6px ${alpha(theme.palette.primary.main, 0.7)})`,
-    },
-    // History/Downloads glyphs are thin, so the base glow barely reads: layer a tighter + wider halo
-    '& a[data-active][href$="/history"] .MuiSvgIcon-root, & a[data-active][href$="/downloads"] .MuiSvgIcon-root': {
-        filter: `drop-shadow(0 0 3px ${alpha(theme.palette.primary.main, 0.95)}) drop-shadow(0 0 9px ${alpha(theme.palette.primary.main, 0.85)}) drop-shadow(0 0 16px ${alpha(theme.palette.primary.main, 0.55)})`,
-    },
-});
-
-// 1px top highlight that catches "light" on glass edges
-const EDGE_HIGHLIGHT = 'inset 0 1px 0 rgba(255, 255, 255, 0.08)';
-
-/**
- * Frosted-glass surface for elements that float over scrolling content only (menus, dialogs, sticky bars, FABs).
- * Tune the whole look with the two arguments: opacity (higher = more solid) and blur radius in px.
- */
-/** The dark panel color of the accounts dialog: the theme's panel color pushed toward black. `lift` (0-1) lightens it. */
-export const darkPanelColor = (theme: Theme, lift = 0) =>
-    `color-mix(in srgb, ${theme.vars?.palette.background.paper ?? theme.palette.background.paper} ${65 + lift * 20}%, #000)`;
+/** kept for older callers: the raised panel color */
+export const darkPanelColor = (_theme: Theme, _lift = 0) => 'var(--surface-overlay)';
 
 export const glassSurface = (color: string, opacity = 0.8, blur = 16) => ({
-    backgroundColor: alpha(color, opacity),
+    backgroundColor: color.startsWith('var(')
+        ? `color-mix(in oklab, ${color} ${opacity * 100}%, transparent)`
+        : alpha(color, opacity),
     backdropFilter: `blur(${blur}px) saturate(160%)`,
     WebkitBackdropFilter: `blur(${blur}px) saturate(160%)`,
 });
 
-/**
- * Component style overrides (rounded corners, tactile press states, softer surfaces) applied on top of every app theme.
- * App themes can still override any of these through their own "components".
- */
+const overlaySurface = {
+    backgroundColor: 'var(--surface-overlay)',
+    backgroundImage: 'none',
+    border: 'none',
+    boxShadow: 'var(--shadow-lg)',
+    color: 'var(--text)',
+};
+
 export const FORK_COMPONENT_OVERRIDES: Components<Theme> = {
-    MuiButton: {
+    MuiPaper: {
         styleOverrides: {
             root: {
-                borderRadius: 8,
-                textTransform: 'none',
-                fontWeight: 550,
-                letterSpacing: '-0.01em',
-                transition: `background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 100ms ${TACTILE_EASING}, box-shadow 160ms ease`,
-                '&:active': { transform: 'scale(0.97)' },
+                backgroundImage: 'none',
+                backgroundColor: 'var(--surface)',
+                color: 'var(--text)',
             },
-            outlined: { borderWidth: 1.5, '&:hover': { borderWidth: 1.5 } },
+        },
+    },
+    MuiButtonBase: {
+        defaultProps: {
+            // the ripple reads as Material; the new UI presses instead
+            disableRipple: true,
+        },
+    },
+    MuiButton: {
+        defaultProps: { disableElevation: true },
+        styleOverrides: {
+            root: {
+                textTransform: 'none',
+                borderRadius: 'var(--radius-md)',
+                fontWeight: 500,
+                letterSpacing: 0,
+                boxShadow: 'none',
+                transition: `background-color 120ms ${EASE}, border-color 120ms ${EASE}, color 120ms ${EASE}, transform 120ms ${EASE}`,
+                '&:active': { transform: 'scale(0.97)' },
+                '&.Mui-focusVisible': { outline: '2px solid var(--accent)', outlineOffset: 2 },
+            },
             contained: {
-                boxShadow: `${ELEVATION.sm}, ${EDGE_HIGHLIGHT}`,
-                '&:hover': { boxShadow: `${ELEVATION.md}, ${EDGE_HIGHLIGHT}` },
+                backgroundColor: 'var(--accent)',
+                color: 'var(--accent-contrast)',
+                '&:hover': {
+                    backgroundColor: 'color-mix(in oklab, var(--accent) 88%, var(--text))',
+                    boxShadow: 'none',
+                },
+            },
+            outlined: {
+                borderColor: 'var(--border-strong)',
+                color: 'var(--text)',
+                '&:hover': { borderColor: 'var(--border-strong)', backgroundColor: 'var(--surface-hover)' },
+            },
+            text: {
+                color: 'var(--text-muted)',
+                '&:hover': { backgroundColor: 'var(--surface-hover)', color: 'var(--text)' },
             },
         },
     },
     MuiIconButton: {
         styleOverrides: {
             root: {
-                borderRadius: 8,
-                transition: `background-color 150ms ease, color 150ms ease, transform 100ms ${TACTILE_EASING}`,
-                '&:active': { transform: 'scale(0.92)' },
+                borderRadius: 'var(--radius-md)',
+                transition: `background-color 120ms ${EASE}, color 120ms ${EASE}, transform 120ms ${EASE}`,
+                '&:hover': { backgroundColor: 'var(--surface-hover)' },
+                '&:active': { transform: 'scale(0.94)' },
+                '&.Mui-focusVisible': { outline: '2px solid var(--accent)', outlineOffset: 1 },
             },
         },
     },
     MuiFab: {
         styleOverrides: {
             root: {
-                borderRadius: 14,
-                boxShadow: `${ELEVATION.lg}, ${EDGE_HIGHLIGHT}`,
-                transition: `transform 160ms ${TACTILE_EASING}, box-shadow 160ms ease`,
-                '&:hover': { boxShadow: `${ELEVATION.xl}, ${EDGE_HIGHLIGHT}` },
-                '&:active': { transform: 'scale(0.94)' },
+                boxShadow: 'var(--shadow-md)',
+                textTransform: 'none',
+                border: '1px solid var(--border-strong)',
+                backgroundColor: 'var(--surface-overlay)',
+                color: 'var(--text)',
+                transition: `transform 150ms ${EASE}, background-color 150ms ${EASE}, opacity 250ms ${EASE}`,
+                '&:hover': { backgroundColor: 'var(--surface-overlay)' },
+                '&:active': { transform: 'scale(0.95)', boxShadow: 'var(--shadow-md)' },
             },
-            // dark panel with the accent on the icon, like the accounts dialog: a bright primary fill was too loud
-            primary: ({ theme }) => ({
-                backgroundColor: darkPanelColor(theme),
-                color: theme.palette.primary.main,
-                border: `1px solid ${alpha(theme.palette.primary.main, 0.35)}`,
-                '&:hover': {
-                    backgroundColor: darkPanelColor(theme, 0.5),
-                    boxShadow: `${ELEVATION.xl}, ${EDGE_HIGHLIGHT}`,
-                },
-            }),
+            primary: {
+                border: 'none',
+                backgroundColor: 'var(--accent)',
+                color: 'var(--accent-contrast)',
+                '&:hover': { backgroundColor: 'color-mix(in oklab, var(--accent) 88%, var(--text))' },
+            },
         },
     },
     MuiChip: {
         styleOverrides: {
             root: {
-                borderRadius: 9999,
+                borderRadius: 'var(--radius-full)',
                 fontWeight: 500,
-                transition: `background-color 150ms ease, border-color 150ms ease, transform 100ms ${TACTILE_EASING}`,
-                '&:active': { transform: 'scale(0.96)' },
+                height: 28,
+            },
+            outlined: {
+                borderColor: 'var(--border-strong)',
+                color: 'var(--text-muted)',
+            },
+            filled: {
+                backgroundColor: 'var(--surface-active)',
+                color: 'var(--text)',
+            },
+            colorPrimary: {
+                backgroundColor: 'var(--accent-soft)',
+                color: 'var(--accent-text)',
             },
         },
     },
     MuiTabs: {
         styleOverrides: {
-            root: { minHeight: 44 },
-            // pill-shaped indicator that glides between tabs with a soft glow in the active color
-            indicator: ({ theme }) => ({
-                height: 3,
-                borderRadius: 3,
-                boxShadow: `0 0 10px ${alpha(theme.palette.primary.main, 0.55)}`,
-                transition: `left 300ms ${TACTILE_EASING}, width 300ms ${TACTILE_EASING}`,
-            }),
+            root: {
+                minHeight: 44,
+                borderBottom: '1px solid var(--border)',
+            },
+            indicator: {
+                height: 2,
+                borderRadius: 2,
+                backgroundColor: 'var(--accent)',
+                transition: `all 250ms ${EASE}`,
+            },
         },
     },
     MuiTab: {
         styleOverrides: {
             root: {
-                textTransform: 'none',
-                fontWeight: 600,
-                letterSpacing: '-0.01em',
                 minHeight: 44,
-                borderRadius: '8px 8px 0 0',
-                transition: 'color 150ms ease, background-color 150ms ease',
+                textTransform: 'none',
+                fontWeight: 500,
+                fontSize: 'var(--text-md)',
+                color: 'var(--text-muted)',
+                '&.Mui-selected': { color: 'var(--text)' },
             },
         },
     },
     MuiCard: {
         styleOverrides: {
             root: {
-                borderRadius: 12,
-                overflow: 'hidden',
-                position: 'relative',
-                boxShadow: ELEVATION.md,
-                '&::after': {
-                    content: '""',
-                    position: 'absolute',
-                    inset: 0,
-                    borderRadius: 'inherit',
-                    pointerEvents: 'none',
-                    // light rim drawn over the cover: dark shadows alone are invisible on dark surfaces
-                    boxShadow: 'inset 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.14)',
-                },
-                transition: `transform 200ms ${TACTILE_EASING}, box-shadow 200ms ${TACTILE_EASING}, border-color 200ms ease`,
-                '&:hover': {
-                    transform: 'translateY(-3px)',
-                    boxShadow: ELEVATION.lg,
-                    zIndex: 0, // stay below the sticky toolbar (zIndex 1)
-                },
+                backgroundColor: 'var(--surface)',
+                border: '1px solid var(--border)',
+                borderRadius: 'var(--radius-lg)',
+                boxShadow: 'none',
             },
+        },
+    },
+    MuiCardActionArea: {
+        styleOverrides: {
+            root: {
+                transition: `background-color 120ms ${EASE}`,
+                '&:hover': { backgroundColor: 'var(--surface-hover)' },
+            },
+            focusHighlight: { display: 'none' },
         },
     },
     MuiOutlinedInput: {
         styleOverrides: {
             root: {
-                borderRadius: 10,
-                transition: 'border-color 150ms ease, box-shadow 150ms ease',
+                borderRadius: 'var(--radius-md)',
+                backgroundColor: 'var(--surface)',
+                '& .MuiOutlinedInput-notchedOutline': { borderColor: 'var(--border-strong)' },
+                '&:hover .MuiOutlinedInput-notchedOutline': {
+                    borderColor: 'color-mix(in oklab, var(--border-strong) 100%, var(--text) 15%)',
+                },
+                '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: 'var(--accent)', borderWidth: 1 },
             },
         },
     },
+    MuiInputLabel: {
+        styleOverrides: {
+            root: { color: 'var(--text-muted)', '&.Mui-focused': { color: 'var(--accent-text)' } },
+        },
+    },
+    // a compact switch: neutral track, accent when on, white thumb
     MuiSwitch: {
         styleOverrides: {
+            root: { width: 52, height: 32, padding: 7 },
             switchBase: {
-                transition: `transform 150ms ${TACTILE_EASING}, color 150ms ease`,
+                padding: 9,
+                '&.Mui-checked': {
+                    transform: 'translateX(20px)',
+                    color: '#fff',
+                    '& + .MuiSwitch-track': { backgroundColor: 'var(--accent)', opacity: 1 },
+                },
+                '&:hover': { backgroundColor: 'transparent' },
             },
-            thumb: { boxShadow: '0 1px 3px rgba(0, 0, 0, 0.2)' },
+            thumb: { width: 14, height: 14, boxShadow: 'none', backgroundColor: '#fff' },
             track: {
-                borderRadius: 999,
-                transition: 'background-color 150ms ease, opacity 150ms ease',
+                borderRadius: 9,
+                backgroundColor: 'var(--border-strong)',
+                opacity: 1,
+                transition: `background-color 200ms ${EASE}`,
             },
         },
     },
     MuiCheckbox: {
         styleOverrides: {
-            root: {
-                transition: `transform 100ms ${TACTILE_EASING}, color 150ms ease`,
-                '&:active': { transform: 'scale(0.9)' },
-            },
+            root: { color: 'var(--text-faint)', '&.Mui-checked': { color: 'var(--accent)' } },
         },
     },
     MuiRadio: {
         styleOverrides: {
-            root: {
-                transition: `transform 100ms ${TACTILE_EASING}, color 150ms ease`,
-                '&:active': { transform: 'scale(0.9)' },
-            },
+            root: { color: 'var(--text-faint)', '&.Mui-checked': { color: 'var(--accent)' } },
         },
     },
     MuiSlider: {
         styleOverrides: {
-            root: { height: 6 },
-            track: { borderRadius: 4 },
-            rail: { borderRadius: 4, opacity: 0.3 },
-            thumb: ({ theme }) => ({
-                width: 18,
-                height: 18,
-                boxShadow: '0 1px 3px rgba(0, 0, 0, 0.25)',
-                transition: `box-shadow 150ms ease, transform 100ms ${TACTILE_EASING}`,
-                '&:hover, &.Mui-focusVisible': {
-                    boxShadow: `0 0 0 8px ${alpha(theme.palette.primary.main, 0.16)}`,
-                },
-                '&.Mui-active': {
-                    transform: 'scale(1.15)',
-                    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.3)',
-                },
-            }),
+            root: { color: 'var(--accent)', height: 4 },
+            rail: { backgroundColor: 'var(--surface-active)', opacity: 1 },
+            thumb: {
+                width: 16,
+                height: 16,
+                backgroundColor: '#fff',
+                boxShadow: 'var(--shadow-sm)',
+                '&:hover, &.Mui-focusVisible': { boxShadow: '0 0 0 6px var(--accent-soft)' },
+            },
         },
     },
+    MuiList: {
+        styleOverrides: {
+            root: { paddingTop: 4, paddingBottom: 4 },
+        },
+    },
+    // section titles in settings and lists: quiet, sentence case
     MuiListSubheader: {
         styleOverrides: {
-            root: ({ theme }) => ({
-                background: 'transparent',
-                color: theme.palette.primary.main,
-                fontSize: '0.76rem',
-                fontWeight: 700,
-                textTransform: 'uppercase',
-                letterSpacing: '0.05em',
-                display: 'flex',
-                alignItems: 'center',
-                boxSizing: 'border-box',
-                // MUI's default line-height is 48px, which is what really sized these headers: minHeight alone never
-                // shrank them. Text size stays the same, only the container gets smaller.
-                lineHeight: '24px',
-                minHeight: 24,
-                padding: '0 18px',
-                marginTop: 6,
-                marginBottom: 2,
-            }),
+            root: {
+                backgroundColor: 'var(--bg)',
+                color: 'var(--text-muted)',
+                fontSize: 'var(--text-sm)',
+                fontWeight: 600,
+                lineHeight: '40px',
+                letterSpacing: 0,
+                textTransform: 'none',
+                paddingTop: 12,
+            },
+        },
+    },
+    MuiListItemButton: {
+        styleOverrides: {
+            root: {
+                borderRadius: 'var(--radius-md)',
+                marginLeft: 8,
+                marginRight: 8,
+                transition: `background-color 120ms ${EASE}`,
+                '&:hover': { backgroundColor: 'var(--surface-hover)' },
+                '&.Mui-selected, &.Mui-selected:hover': { backgroundColor: 'var(--accent-soft)' },
+            },
+        },
+    },
+    MuiListItemIcon: {
+        styleOverrides: {
+            root: { color: 'var(--text-muted)', minWidth: 40 },
+        },
+    },
+    MuiListItemText: {
+        styleOverrides: {
+            primary: { fontWeight: 500 },
+            secondary: { color: 'var(--text-muted)' },
+        },
+    },
+    MuiDivider: {
+        styleOverrides: {
+            root: { borderColor: 'var(--border)' },
         },
     },
     MuiDialog: {
         styleOverrides: {
-            paper: ({ theme }) => ({
-                borderRadius: 16,
-                backgroundImage: 'none',
-                ...glassSurface(theme.palette.background.paper, 0.92, 20),
-                border: surfaceBorder(theme),
-                boxShadow: `${ELEVATION.xl}, ${EDGE_HIGHLIGHT}`,
-                animation: `${dialogEnter} 240ms ${TACTILE_EASING}`,
-            }),
+            paper: {
+                ...overlaySurface,
+                borderRadius: 'var(--radius-xl)',
+                animation: `${popIn} 200ms ${EASE}`,
+            },
+        },
+    },
+    MuiBackdrop: {
+        styleOverrides: {
+            root: {
+                backgroundColor: 'var(--scrim)',
+                '&.MuiBackdrop-invisible': { backgroundColor: 'transparent' },
+            },
+        },
+    },
+    MuiDialogTitle: {
+        styleOverrides: {
+            root: { fontSize: 'var(--text-lg)', fontWeight: 600, letterSpacing: '-0.01em' },
         },
     },
     MuiDrawer: {
         styleOverrides: {
-            paper: ({ theme }) => ({
-                // light falls from the top: gentle vertical gradient instead of a flat fill
-                backgroundImage:
-                    'linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.16) 100%)',
-                borderRight: surfaceBorder(theme),
-                boxShadow: `${ELEVATION.lg}, ${EDGE_HIGHLIGHT}, inset -1px 0 0 rgba(255, 255, 255, 0.05)`,
-                ...activeIconGlow(theme),
-            }),
+            paper: {
+                ...overlaySurface,
+                boxShadow: 'var(--shadow-lg)',
+            },
         },
     },
     MuiPopover: {
         styleOverrides: {
-            paper: ({ theme }) => ({
-                borderRadius: 12,
-                backgroundImage: 'none',
-                ...glassSurface(theme.palette.background.paper, 0.86, 16),
-                border: surfaceBorder(theme),
-                boxShadow: `${ELEVATION.lg}, ${EDGE_HIGHLIGHT}`,
-            }),
+            paper: {
+                ...overlaySurface,
+                borderRadius: 'var(--radius-lg)',
+                animation: `${popIn} 160ms ${EASE}`,
+            },
+        },
+    },
+    MuiMenu: {
+        styleOverrides: {
+            list: { padding: 4 },
+        },
+    },
+    MuiMenuItem: {
+        styleOverrides: {
+            root: {
+                borderRadius: 'var(--radius-sm)',
+                minHeight: 36,
+                fontSize: 'var(--text-md)',
+                '&:hover': { backgroundColor: 'var(--surface-hover)' },
+                '&.Mui-selected, &.Mui-selected:hover': { backgroundColor: 'var(--accent-soft)' },
+            },
+        },
+    },
+    MuiTooltip: {
+        // a tooltip under the cursor on its way out kept itself open (interactive): close when the trigger is left
+        defaultProps: { disableInteractive: true },
+        styleOverrides: {
+            tooltip: {
+                backgroundColor: 'var(--text)',
+                color: 'var(--bg)',
+                fontSize: 'var(--text-xs)',
+                fontWeight: 500,
+                borderRadius: 'var(--radius-sm)',
+                padding: '5px 8px',
+            },
         },
     },
     MuiAppBar: {
+        defaultProps: { elevation: 0 },
         styleOverrides: {
-            root: ({ theme }) => ({
-                // the same color MUI paints the bar with (light: --AppBar-background, dark: background.paper, which is what
-                // AppBar.darkBg points to), but only 72% opaque so covers show through while scrolling; text and icons
-                // stay fully opaque
-                backgroundColor: 'color-mix(in srgb, var(--AppBar-background) 72%, transparent)',
-                ...theme.applyStyles('dark', {
-                    backgroundColor: `color-mix(in srgb, ${theme.vars?.palette.background.paper ?? theme.palette.background.paper} 72%, transparent)`,
-                }),
-                // ambient light in the theme's primary color: a glow from the top-left corner and a fainter one from the
-                // bottom-right, so the bar is lit from two sides instead of being one flat color
-                backgroundImage: `radial-gradient(110% 260% at 0% 0%, ${alpha(theme.palette.primary.main, 0.24)} 0%, transparent 62%), radial-gradient(80% 240% at 100% 100%, ${alpha(theme.palette.primary.main, 0.1)} 0%, transparent 65%)`,
-                '& .MuiSvgIcon-root': {
-                    filter: ICON_SHADOW,
-                },
-                '& .MuiTypography-root': { textShadow: TEXT_SHADOW },
-                // every glyph is traced with the same accent outline as the account switcher box: a stroke painted *under*
-                // the fill (paint-order), so only its outer half shows and it follows the exact letter/icon shape
-                '& .MuiSvgIcon-root path': {
-                    stroke: alpha(theme.palette.primary.main, 0.55),
-                    strokeWidth: 2.5,
-                    strokeLinejoin: 'round',
-                    paintOrder: 'stroke fill',
-                },
-                '& h1.MuiTypography-root': {
-                    textShadow: '0 1px 2px rgba(0, 0, 0, 0.5)',
-                    // Safari (iPhone, iPad and Mac) paints -webkit-text-stroke over the letters instead of under them
-                    // (paint-order only works on SVG there), which smears the title into a blurry halo. So the outline is
-                    // for every other browser only; "font: -apple-system-body" is understood by Safari and nothing else.
-                    // (A "hover: none" check was tried first, it misses Safari whenever it reports a pointer.)
-                    '@supports not (font: -apple-system-body)': {
-                        WebkitTextStroke: `3px ${alpha(theme.palette.primary.main, 0.55)}`,
-                        paintOrder: 'stroke fill',
-                        textShadow: TEXT_SHADOW,
-                    },
-                    // an app added to the home screen: plain title, whatever the engine does with outlines and shadows there
-                    '@media (display-mode: standalone)': {
-                        WebkitTextStroke: 'none',
-                        textShadow: 'none',
-                    },
-                },
-                backdropFilter: 'blur(10px) saturate(150%)',
-                WebkitBackdropFilter: 'blur(10px) saturate(150%)',
-                // iOS 26 lays a system blur over the top ~40pt of an app on the home screen, which blurs the title and icons
-                // (nothing in CSS or the meta tags turns it off). It is skipped only when a fixed box at the top edge has an
-                // opaque background-color and no backdrop-filter: WebKit then takes that color for the edge instead. So in
-                // that case the bar gives up its glass.
-                '@media (display-mode: standalone)': {
-                    '@supports (-webkit-touch-callout: none)': {
-                        backgroundColor: 'var(--AppBar-background)',
-                        ...theme.applyStyles('dark', {
-                            backgroundColor: theme.vars?.palette.background.paper ?? theme.palette.background.paper,
-                        }),
-                        backdropFilter: 'none',
-                        WebkitBackdropFilter: 'none',
-                    },
-                },
-                // the bar is flush with the top and sides of the window, so only the bottom corners are rounded, slightly
-                borderRadius: '0 0 8px 8px',
-                borderBottom: `1px solid ${theme.palette.divider}`,
-                boxShadow: ELEVATION.md,
-                transition: 'background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease',
-                '& .MuiToolbar-root': {
-                    minHeight: 52,
-                    height: 52,
-                    paddingLeft: 12,
-                    paddingRight: 14,
-                },
-                // search fields in the app bar: rounded outlined box instead of MUI's flat underline
-                '& .MuiInputBase-root': {
-                    borderRadius: 8,
-                    border: `1px solid ${alpha(theme.palette.text.primary, 0.18)}`,
-                    backgroundColor: alpha(theme.palette.text.primary, 0.05),
-                    padding: '4px 8px 4px 12px',
-                    transition: 'border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease',
-                    '&:hover:not(.Mui-focused)': {
-                        borderColor: alpha(theme.palette.text.primary, 0.3),
-                    },
-                    '&.Mui-focused': {
-                        borderColor: theme.palette.primary.main,
-                        backgroundColor: alpha(theme.palette.text.primary, 0.08),
-                        boxShadow: `0 0 0 2px ${alpha(theme.palette.primary.main, 0.25)}`,
-                    },
-                },
-                '& .MuiInput-underline:before, & .MuiInput-underline:after': {
-                    display: 'none',
-                },
-                '& .MuiInputBase-input': {
-                    padding: 4,
-                    fontSize: '0.875rem',
-                    lineHeight: 1.4,
-                },
-                '& .MuiInputAdornment-positionEnd .MuiIconButton-root': {
-                    padding: 4,
-                    marginRight: -2,
-                },
-            }),
+            root: {
+                backgroundColor: 'var(--chrome-bg)',
+                backgroundImage: 'none',
+                color: 'var(--text)',
+                backdropFilter: 'saturate(160%) blur(12px)',
+                WebkitBackdropFilter: 'saturate(160%) blur(12px)',
+                borderBottom: '1px solid var(--border)',
+                boxShadow: 'none',
+            },
+        },
+    },
+    MuiAlert: {
+        styleOverrides: {
+            root: { borderRadius: 'var(--radius-md)' },
+        },
+    },
+    MuiLinearProgress: {
+        styleOverrides: {
+            root: { borderRadius: 4, backgroundColor: 'var(--surface-active)' },
+            bar: { borderRadius: 4, backgroundColor: 'var(--accent)' },
+        },
+    },
+    MuiCircularProgress: {
+        styleOverrides: {
+            root: { color: 'var(--accent)' },
         },
     },
 };

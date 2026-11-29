@@ -17,6 +17,7 @@
 *.ttf binary
 *.eot binary
 *.woff binary
+*.woff2 binary
 *.pyc binary
 *.swp binary
 *.pdf binary

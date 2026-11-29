@@ -22,56 +22,59 @@ import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import { useElementSize } from '@mantine/hooks';
 import { MUIUtil } from '@/lib/mui/MUI.util.ts';
 import type { Theme } from '@mui/material/styles';
-import { alpha } from '@mui/material/styles';
 
 /**
  * A segmented control: the options sit in one soft track and the selected one is a raised, filled pill. Only colors
  * from the theme are used, so it follows the user's theme (light/dark and accent).
  */
+// the segmented control of the new UI (src/ui/components/primitives.module.css .segmented): a recessed track, the
+// chosen option raised on it in neutral colors; the accent stays for what is actually active elsewhere
 const segmentedSx = (theme: Theme) => ({
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
-    gap: '4px',
-    padding: '4px',
+    gap: '2px',
+    padding: '2px',
     width: 'fit-content',
     maxWidth: '100%',
-    borderRadius: '12px',
-    backgroundColor: alpha(theme.palette.text.primary, 0.06),
+    borderRadius: 'var(--radius-md)',
+    border: '1px solid var(--border)',
+    backgroundColor: 'var(--bg-subtle)',
     '& .MuiButton-root': {
-        minHeight: 34,
-        padding: '4px 14px',
-        borderRadius: '9px',
+        minHeight: 30,
+        minWidth: 0,
+        padding: '3px 12px',
+        borderRadius: 'calc(var(--radius-md) - 2px)',
         border: '1px solid transparent',
-        fontWeight: 600,
+        fontWeight: 500,
+        fontSize: 'var(--text-sm)',
         textTransform: 'none',
         boxShadow: 'none',
         transition:
-            'background-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 100ms cubic-bezier(0.2, 0, 0, 1)',
+            'background-color 120ms var(--ease-out), color 120ms var(--ease-out), transform 120ms var(--ease-out)',
         '&:active': { transform: 'scale(0.97)' },
+        '& .MuiButton-startIcon': { marginRight: '6px' },
+        '& .MuiSvgIcon-root': { fontSize: 18 },
     },
     // phones: an even two column grid, a last odd option takes the whole row
     [theme.breakpoints.down('md')]: {
         display: 'grid',
         gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
         width: '100%',
-        '& .MuiButton-root': {
-            justifyContent: 'center',
-            lineHeight: 1.2,
-            borderColor: alpha(theme.palette.text.primary, 0.3),
-        },
+        '& .MuiButton-root': { justifyContent: 'center', lineHeight: 1.2, minHeight: 36 },
         '& > :last-child:nth-child(odd)': { gridColumn: '1 / -1' },
     },
     '& .MuiButton-outlined': {
-        color: theme.palette.text.secondary,
+        color: 'var(--text-muted)',
         backgroundColor: 'transparent',
-        '&:hover': { backgroundColor: alpha(theme.palette.text.primary, 0.08), color: theme.palette.text.primary },
+        '&:hover': { backgroundColor: 'var(--surface-hover)', color: 'var(--text)', borderColor: 'transparent' },
     },
     '& .MuiButton-contained': {
-        color: theme.palette.primary.contrastText,
-        backgroundColor: theme.palette.primary.main,
-        boxShadow: `0 1px 3px ${alpha(theme.palette.common.black, 0.35)}, inset 0 1px 0 ${alpha(theme.palette.common.white, 0.18)}`,
-        '&:hover': { backgroundColor: theme.palette.primary.main, filter: 'brightness(1.06)' },
+        color: 'var(--text)',
+        backgroundColor: 'var(--surface-raised)',
+        boxShadow: 'var(--shadow-sm), 0 0 0 1px var(--border)',
+        '& .MuiSvgIcon-root': { color: 'var(--accent-text)' },
+        '&:hover': { backgroundColor: 'var(--surface-raised)', boxShadow: 'var(--shadow-sm), 0 0 0 1px var(--border)' },
     },
 });
 
@@ -212,36 +215,55 @@ const SelectButtonCollapsible = <Value extends string | number, MultiValue exten
 
     if (!isExpanded) {
         return (
-            <CustomTooltip title={tooltip}>
-                <Button
-                    ref={ref}
-                    onClick={() => setIsExpanded(true)}
-                    variant="contained"
-                    size="large"
-                    startIcon={defaultIcon}
-                    sx={{ justifyContent: 'start', textTransform: 'unset', flexGrow: 1 }}
-                >
-                    {(() => {
-                        const isDefault = value === undefined && defaultValue !== undefined;
-                        if (!isDefault) {
-                            assertIsDefined(value);
-
-                            const { title } = valueToDisplayData[value as Value];
-
-                            return typeof title === 'string' ? title : t(title);
-                        }
-
-                        const { title } = valueToDisplayData[defaultValue];
-
-                        return (
-                            <Superscript
-                                superscript={`(${t`Default`})`}
-                                text={typeof title === 'string' ? title : t(title)}
-                            />
-                        );
-                    })()}
-                </Button>
-            </CustomTooltip>
+            <Button
+                ref={ref}
+                onClick={() => setIsExpanded(true)}
+                variant="outlined"
+                size="large"
+                startIcon={defaultIcon}
+                sx={{
+                    justifyContent: 'start',
+                    textTransform: 'unset',
+                    flexGrow: 1,
+                    minHeight: 52,
+                    px: 1.5,
+                    gap: 0.5,
+                    borderRadius: 'var(--radius-lg)',
+                    borderColor: 'var(--border)',
+                    backgroundColor: 'var(--surface-raised)',
+                    color: 'var(--text)',
+                    textAlign: 'start',
+                    '& .MuiButton-startIcon': { color: 'var(--text-muted)', mr: 1 },
+                    '&:hover': { backgroundColor: 'var(--surface-hover)', borderColor: 'var(--border-strong)' },
+                }}
+            >
+                <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.25, minWidth: 0 }}>
+                    {tooltip && (
+                        <span style={{ color: 'var(--text-faint)', fontSize: 'var(--text-xs)', fontWeight: 500 }}>
+                            {tooltip}
+                        </span>
+                    )}
+                    <span style={{ fontWeight: 500 }}>
+                        {(() => {
+                            const isDefault = value === undefined && defaultValue !== undefined;
+                            if (!isDefault) {
+                                assertIsDefined(value);
+                                const { title } = valueToDisplayData[value as Value];
+                                return typeof title === 'string' ? title : t(title);
+                            }
+                            const { title } = valueToDisplayData[defaultValue];
+                            return (
+                                <>
+                                    {typeof title === 'string' ? title : t(title)}
+                                    <span
+                                        style={{ color: 'var(--text-faint)', fontWeight: 400, marginLeft: 6 }}
+                                    >{t`default`}</span>
+                                </>
+                            );
+                        })()}
+                    </span>
+                </span>
+            </Button>
         );
     }
 

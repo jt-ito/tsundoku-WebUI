@@ -18,11 +18,11 @@ export const ButtonSelectInput = <Value extends string | number, MultiValue exte
     ...buttonSelectProps
 }: ComponentProps<typeof SelectButton<Value, MultiValue>> & { label: string; description?: string }) => (
     <Stack sx={{ gap: 0.75 }}>
-        <Typography variant="body2" sx={{ fontWeight: 600 }}>
+        <Typography variant="body2" sx={{ fontWeight: 500, color: 'var(--text)' }}>
             {label}
         </Typography>
         {description && (
-            <Typography variant="body2" color="textDisabled">
+            <Typography variant="body2" sx={{ color: 'var(--text-muted)', mt: -0.5 }}>
                 {description}
             </Typography>
         )}
