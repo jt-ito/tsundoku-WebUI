@@ -196,6 +196,12 @@ import type {
     UpdateSourcePreferencesMutation,
     UpdateSourcePreferencesMutationVariables,
     UpdateWebuiMutation,
+    GetChallengeSolverStatusQuery,
+    GetChallengeSolverStatusQueryVariables,
+    UpdateChallengeSolverMutation,
+    UpdateChallengeSolverMutationVariables,
+    CheckChallengeSolverUpdateMutation,
+    CheckChallengeSolverUpdateMutationVariables,
     UpdateWebuiMutationVariables,
     UserLoginMutation,
     UserLoginMutationVariables,
@@ -237,6 +243,10 @@ import type {
     UserRefreshMutationVariables,
     ValidateBackupQuery,
     ValidateBackupQueryVariables,
+    DataChangedSubscription,
+    DataChangedSubscriptionVariables,
+    ExtensionsChangedSubscription,
+    ExtensionsChangedSubscriptionVariables,
     WebuiUpdateSubscription,
     WebuiUpdateSubscriptionVariables,
     WebviewClearCacheCookiesMutation,
@@ -356,7 +366,14 @@ import { GET_SERVER_SETTINGS } from '@/lib/graphql/settings/SettingsQuery.ts';
 import { UPDATE_SERVER_SETTINGS } from '@/lib/graphql/settings/SettingsMutation.ts';
 import { CLEAR_SERVER_CACHE } from '@/lib/graphql/image/ImageMutation.ts';
 import { RESET_WEBUI_UPDATE_STATUS, UPDATE_WEBUI } from '@/lib/graphql/server/ServerInfoMutation.ts';
+import { GET_CHALLENGE_SOLVER_STATUS } from '@/lib/graphql/challenge-solver/ChallengeSolverQuery.ts';
+import {
+    CHECK_CHALLENGE_SOLVER_UPDATE,
+    UPDATE_CHALLENGE_SOLVER,
+} from '@/lib/graphql/challenge-solver/ChallengeSolverMutation.ts';
 import { WEBUI_UPDATE_SUBSCRIPTION } from '@/lib/graphql/server/ServerInfoSubscription.ts';
+import { DATA_CHANGED_SUBSCRIPTION } from '@/lib/graphql/server/DataChangedSubscription.ts';
+import { EXTENSIONS_CHANGED_SUBSCRIPTION } from '@/lib/graphql/extension/ExtensionSubscription.ts';
 import { GET_DOWNLOAD_STATUS } from '@/lib/graphql/download/DownloaderQuery.ts';
 import { defaultPromiseErrorHandler } from '@/lib/DefaultPromiseErrorHandler.ts';
 import type { QueuePriority } from '@/lib/Queue.ts';
@@ -1554,6 +1571,25 @@ export class RequestManager {
         options?: MutationOptions<UpdateWebuiMutation, UpdateWebuiMutationVariables>,
     ): AbortableApolloMutationResponse<UpdateWebuiMutation> {
         return this.doRequest(GQLMethod.MUTATION, UPDATE_WEBUI, undefined, options);
+    }
+
+    /** what the server does for the selected challenge solver (FlareSolverr / Byparr): downloading, updating, running */
+    public useGetChallengeSolverStatus(
+        options?: QueryHookOptions<GetChallengeSolverStatusQuery, GetChallengeSolverStatusQueryVariables>,
+    ): AbortableApolloUseQueryResponse<GetChallengeSolverStatusQuery, GetChallengeSolverStatusQueryVariables> {
+        return this.doRequest(GQLMethod.USE_QUERY, GET_CHALLENGE_SOLVER_STATUS, undefined, options);
+    }
+
+    public updateChallengeSolver(
+        options?: MutationOptions<UpdateChallengeSolverMutation, UpdateChallengeSolverMutationVariables>,
+    ): AbortableApolloMutationResponse<UpdateChallengeSolverMutation> {
+        return this.doRequest(GQLMethod.MUTATION, UPDATE_CHALLENGE_SOLVER, undefined, options);
+    }
+
+    public checkChallengeSolverUpdate(
+        options?: MutationOptions<CheckChallengeSolverUpdateMutation, CheckChallengeSolverUpdateMutationVariables>,
+    ): AbortableApolloMutationResponse<CheckChallengeSolverUpdateMutation> {
+        return this.doRequest(GQLMethod.MUTATION, CHECK_CHALLENGE_SOLVER_UPDATE, undefined, options);
     }
 
     public useGetExtensionStore(
@@ -4069,6 +4105,62 @@ export class RequestManager {
         options?: MutationHookOptions<ClearServerCacheMutation, ClearServerCacheMutationVariables>,
     ): AbortableApolloUseMutationResponse<ClearServerCacheMutation, ClearServerCacheMutationVariables> {
         return this.doRequest(GQLMethod.USE_MUTATION, CLEAR_SERVER_CACHE, { input: {} }, options);
+    }
+
+    /**
+     * Asks the server for the extension list again and stores it in the cache, which is also what the count of
+     * updates on the Browse tab reads (it never asks the server itself).
+     */
+    public refreshExtensionList(): void {
+        this.graphQLClient.client
+            .query<GetExtensionsQuery, GetExtensionsQueryVariables>({
+                query: GET_EXTENSIONS,
+                fetchPolicy: 'network-only',
+            })
+            .catch(() => {});
+    }
+
+    /** The server tells when the list of extensions changed (e.g. another user found updates): ask for it again. */
+    public useExtensionsChangedSubscription(
+        options?: SubscriptionHookOptions<ExtensionsChangedSubscription, ExtensionsChangedSubscriptionVariables>,
+    ): useSubscription.Result<ExtensionsChangedSubscription> {
+        return this.doRequest<ExtensionsChangedSubscription, ExtensionsChangedSubscriptionVariables>(
+            GQLMethod.USE_SUBSCRIPTION,
+            EXTENSIONS_CHANGED_SUBSCRIPTION,
+            undefined,
+            {
+                ...options,
+                onData: () => this.refreshExtensionList(),
+            },
+        );
+    }
+
+    /** Asks again for the data of everything that is on screen. */
+    public async refetchActiveQueries(): Promise<void> {
+        await this.graphQLClient.client.refetchQueries({ include: 'active' });
+    }
+
+    /**
+     * The server tells when the library or the settings were changed (by another tab or device): ask again for what is
+     * on screen. The reader is left alone, a page that moves under the reader is worse than one that is a bit old.
+     */
+    public useDataChangedSubscription(
+        options?: SubscriptionHookOptions<DataChangedSubscription, DataChangedSubscriptionVariables>,
+    ): useSubscription.Result<DataChangedSubscription> {
+        return this.doRequest<DataChangedSubscription, DataChangedSubscriptionVariables>(
+            GQLMethod.USE_SUBSCRIPTION,
+            DATA_CHANGED_SUBSCRIPTION,
+            undefined,
+            {
+                ...options,
+                onData: () => {
+                    if (/\/chapter\//.test(window.location.pathname)) {
+                        return;
+                    }
+                    this.refetchActiveQueries().catch(() => {});
+                },
+            },
+        );
     }
 
     public useWebUIUpdateSubscription(

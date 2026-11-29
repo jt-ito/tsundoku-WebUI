@@ -104,6 +104,11 @@ export const SERVER_SETTINGS = gql`
         localSourcePath
 
         # Cloudflare bypass
+        challengeSolver
+        byparrUrl
+        challengeSolverAutoUpdate
+        challengeSolverManaged
+        challengeSolverPort
         flareSolverrEnabled
         flareSolverrUrl
         flareSolverrTimeout

@@ -389,6 +389,7 @@ export type GetCategoryMangasQuery = {
                     name: string;
                     scanlator: string | null;
                     lastReadAt: string;
+                    pageCount: number;
                     lastPageRead: number;
                 } | null;
                 latestReadChapter: {
@@ -396,6 +397,7 @@ export type GetCategoryMangasQuery = {
                     id: number;
                     sourceOrder: number;
                     lastReadAt: string;
+                    pageCount: number;
                 } | null;
                 latestFetchedChapter: { __typename: 'ChapterType'; id: number; fetchedAt: string } | null;
                 latestUploadedChapter: { __typename: 'ChapterType'; id: number; uploadDate: string } | null;
@@ -461,6 +463,8 @@ export type ChapterListFieldsFragment = {
     fetchedAt: string;
     uploadDate: string;
     lastReadAt: string;
+    lastPageRead: number;
+    pageCount: number;
     id: number;
     name: string;
     mangaId: number;
@@ -478,6 +482,8 @@ export type ChapterUpdateListFieldsFragment = {
     fetchedAt: string;
     uploadDate: string;
     lastReadAt: string;
+    lastPageRead: number;
+    pageCount: number;
     id: number;
     name: string;
     mangaId: number;
@@ -510,6 +516,8 @@ export type ChapterHistoryListFieldsFragment = {
     fetchedAt: string;
     uploadDate: string;
     lastReadAt: string;
+    lastPageRead: number;
+    pageCount: number;
     id: number;
     name: string;
     mangaId: number;
@@ -578,6 +586,7 @@ export type UpdateChapterMutation = {
             isBookmarked?: boolean;
             isRead?: boolean;
             lastReadAt: string;
+            pageCount: number;
             lastPageRead?: number;
             lastPageOffset?: number;
             manga?: {
@@ -595,6 +604,7 @@ export type UpdateChapterMutation = {
                     name: string;
                     scanlator: string | null;
                     lastReadAt: string;
+                    pageCount: number;
                     lastPageRead: number;
                 } | null;
                 latestReadChapter: { __typename: 'ChapterType'; id: number } | null;
@@ -654,6 +664,7 @@ export type UpdateChaptersMutation = {
             isBookmarked?: boolean;
             isRead?: boolean;
             lastReadAt: string;
+            pageCount: number;
             lastPageRead?: number;
             lastPageOffset?: number;
             manga?: {
@@ -671,6 +682,7 @@ export type UpdateChaptersMutation = {
                     name: string;
                     scanlator: string | null;
                     lastReadAt: string;
+                    pageCount: number;
                     lastPageRead: number;
                 } | null;
                 latestReadChapter: { __typename: 'ChapterType'; id: number } | null;
@@ -803,6 +815,8 @@ export type GetChaptersMangaQuery = {
             fetchedAt: string;
             uploadDate: string;
             lastReadAt: string;
+            lastPageRead: number;
+            pageCount: number;
             id: number;
             name: string;
             mangaId: number;
@@ -846,6 +860,8 @@ export type GetChaptersUpdatesQuery = {
             fetchedAt: string;
             uploadDate: string;
             lastReadAt: string;
+            lastPageRead: number;
+            pageCount: number;
             id: number;
             name: string;
             mangaId: number;
@@ -903,6 +919,8 @@ export type GetChaptersHistoryQuery = {
             fetchedAt: string;
             uploadDate: string;
             lastReadAt: string;
+            lastPageRead: number;
+            pageCount: number;
             id: number;
             name: string;
             mangaId: number;
@@ -2439,6 +2457,7 @@ export type MangaChapterNodeFieldsFragment = {
         name: string;
         scanlator: string | null;
         lastReadAt: string;
+        pageCount: number;
         lastPageRead: number;
     } | null;
     latestReadChapter: { __typename: 'ChapterType'; id: number; sourceOrder: number; lastReadAt: string } | null;
@@ -2525,6 +2544,7 @@ export type MangaLibraryFieldsFragment = {
         name: string;
         scanlator: string | null;
         lastReadAt: string;
+        pageCount: number;
         lastPageRead: number;
     } | null;
     latestReadChapter: { __typename: 'ChapterType'; id: number; sourceOrder: number; lastReadAt: string } | null;
@@ -2565,6 +2585,7 @@ export type MangaMigrationFieldsFragment = {
         name: string;
         scanlator: string | null;
         lastReadAt: string;
+        pageCount: number;
         lastPageRead: number;
     } | null;
     latestReadChapter: { __typename: 'ChapterType'; id: number; sourceOrder: number; lastReadAt: string } | null;
@@ -2628,6 +2649,7 @@ export type MangaScreenFieldsFragment = {
         name: string;
         scanlator: string | null;
         lastReadAt: string;
+        pageCount: number;
         lastPageRead: number;
     } | null;
     latestReadChapter: { __typename: 'ChapterType'; id: number; sourceOrder: number; lastReadAt: string } | null;
@@ -2719,6 +2741,7 @@ export type RefreshMangaMutation = {
                 name: string;
                 scanlator: string | null;
                 lastReadAt: string;
+                pageCount: number;
                 lastPageRead: number;
             } | null;
             latestReadChapter: {
@@ -2726,6 +2749,7 @@ export type RefreshMangaMutation = {
                 id: number;
                 sourceOrder: number;
                 lastReadAt: string;
+                pageCount: number;
             } | null;
             latestFetchedChapter: { __typename: 'ChapterType'; id: number; fetchedAt: string } | null;
             latestUploadedChapter: { __typename: 'ChapterType'; id: number; uploadDate: string } | null;
@@ -2737,6 +2761,8 @@ export type RefreshMangaMutation = {
             fetchedAt: string;
             uploadDate: string;
             lastReadAt: string;
+            lastPageRead: number;
+            pageCount: number;
             id: number;
             name: string;
             mangaId: number;
@@ -3012,6 +3038,7 @@ export type GetMangaScreenQuery = {
             name: string;
             scanlator: string | null;
             lastReadAt: string;
+            pageCount: number;
             lastPageRead: number;
         } | null;
         latestReadChapter: { __typename: 'ChapterType'; id: number; sourceOrder: number; lastReadAt: string } | null;
@@ -3252,6 +3279,7 @@ export type GetMangasLibraryQuery = {
                 name: string;
                 scanlator: string | null;
                 lastReadAt: string;
+                pageCount: number;
                 lastPageRead: number;
             } | null;
             latestReadChapter: {
@@ -3259,6 +3287,7 @@ export type GetMangasLibraryQuery = {
                 id: number;
                 sourceOrder: number;
                 lastReadAt: string;
+                pageCount: number;
             } | null;
             latestFetchedChapter: { __typename: 'ChapterType'; id: number; fetchedAt: string } | null;
             latestUploadedChapter: { __typename: 'ChapterType'; id: number; uploadDate: string } | null;
@@ -3363,6 +3392,7 @@ export type GetMigratableSourceMangasQuery = {
                 name: string;
                 scanlator: string | null;
                 lastReadAt: string;
+                pageCount: number;
                 lastPageRead: number;
             } | null;
             latestReadChapter: {
@@ -3370,6 +3400,7 @@ export type GetMigratableSourceMangasQuery = {
                 id: number;
                 sourceOrder: number;
                 lastReadAt: string;
+                pageCount: number;
             } | null;
             latestFetchedChapter: { __typename: 'ChapterType'; id: number; fetchedAt: string } | null;
             latestUploadedChapter: { __typename: 'ChapterType'; id: number; uploadDate: string } | null;
@@ -3585,6 +3616,14 @@ export type GetWebuiUpdateStatusQuery = {
     };
 };
 
+export type ExtensionsChangedSubscriptionVariables = Exact<{ [key: string]: never }>;
+
+export type ExtensionsChangedSubscription = { __typename: 'Subscription'; extensionsChanged: boolean };
+
+export type DataChangedSubscriptionVariables = Exact<{ [key: string]: never }>;
+
+export type DataChangedSubscription = { __typename: 'Subscription'; dataChanged: string };
+
 export type WebuiUpdateSubscriptionVariables = Exact<{ [key: string]: never }>;
 
 export type WebuiUpdateSubscription = {
@@ -3649,6 +3688,11 @@ export type ServerSettingsFragment = {
     autoBackupIncludeExtensions: boolean;
     autoBackupIncludeTracking: boolean;
     localSourcePath: string;
+    challengeSolver: Types.ChallengeSolver;
+    byparrUrl: string;
+    challengeSolverAutoUpdate: boolean;
+    challengeSolverManaged: boolean;
+    challengeSolverPort: number;
     flareSolverrEnabled: boolean;
     flareSolverrUrl: string;
     flareSolverrTimeout: number;
@@ -3764,6 +3808,11 @@ export type ResetServerSettingsMutation = {
             autoBackupIncludeExtensions: boolean;
             autoBackupIncludeTracking: boolean;
             localSourcePath: string;
+            challengeSolver: Types.ChallengeSolver;
+            byparrUrl: string;
+            challengeSolverAutoUpdate: boolean;
+            challengeSolverManaged: boolean;
+            challengeSolverPort: number;
             flareSolverrEnabled: boolean;
             flareSolverrUrl: string;
             flareSolverrTimeout: number;
@@ -3889,6 +3938,11 @@ export type UpdateServerSettingsMutation = {
             autoBackupIncludeExtensions: boolean;
             autoBackupIncludeTracking: boolean;
             localSourcePath: string;
+            challengeSolver: Types.ChallengeSolver;
+            byparrUrl: string;
+            challengeSolverAutoUpdate: boolean;
+            challengeSolverManaged: boolean;
+            challengeSolverPort: number;
             flareSolverrEnabled: boolean;
             flareSolverrUrl: string;
             flareSolverrTimeout: number;
@@ -4010,6 +4064,11 @@ export type GetServerSettingsQuery = {
         autoBackupIncludeExtensions: boolean;
         autoBackupIncludeTracking: boolean;
         localSourcePath: string;
+        challengeSolver: Types.ChallengeSolver;
+        byparrUrl: string;
+        challengeSolverAutoUpdate: boolean;
+        challengeSolverManaged: boolean;
+        challengeSolverPort: number;
         flareSolverrEnabled: boolean;
         flareSolverrUrl: string;
         flareSolverrTimeout: number;
@@ -4426,6 +4485,7 @@ export type GetMigrationSourceMangasFetchMutation = {
                 name: string;
                 scanlator: string | null;
                 lastReadAt: string;
+                pageCount: number;
                 lastPageRead: number;
             } | null;
             latestReadChapter: {
@@ -4433,6 +4493,7 @@ export type GetMigrationSourceMangasFetchMutation = {
                 id: number;
                 sourceOrder: number;
                 lastReadAt: string;
+                pageCount: number;
             } | null;
             latestFetchedChapter: { __typename: 'ChapterType'; id: number; fetchedAt: string } | null;
             latestUploadedChapter: { __typename: 'ChapterType'; id: number; uploadDate: string } | null;
@@ -5336,6 +5397,7 @@ export type UpdaterMangaFieldsFragment = {
             name: string;
             scanlator: string | null;
             lastReadAt: string;
+            pageCount: number;
             lastPageRead: number;
         } | null;
         latestReadChapter: { __typename: 'ChapterType'; id: number; sourceOrder: number; lastReadAt: string } | null;
@@ -5408,6 +5470,7 @@ export type UpdaterStatusFieldsFragment = {
                 name: string;
                 scanlator: string | null;
                 lastReadAt: string;
+                pageCount: number;
                 lastPageRead: number;
             } | null;
             latestReadChapter: {
@@ -5415,6 +5478,7 @@ export type UpdaterStatusFieldsFragment = {
                 id: number;
                 sourceOrder: number;
                 lastReadAt: string;
+                pageCount: number;
             } | null;
             latestFetchedChapter: { __typename: 'ChapterType'; id: number; fetchedAt: string } | null;
             latestUploadedChapter: { __typename: 'ChapterType'; id: number; uploadDate: string } | null;
@@ -5472,6 +5536,7 @@ export type UpdaterSubscriptionFieldsFragment = {
                 name: string;
                 scanlator: string | null;
                 lastReadAt: string;
+                pageCount: number;
                 lastPageRead: number;
             } | null;
             latestReadChapter: {
@@ -5479,6 +5544,7 @@ export type UpdaterSubscriptionFieldsFragment = {
                 id: number;
                 sourceOrder: number;
                 lastReadAt: string;
+                pageCount: number;
             } | null;
             latestFetchedChapter: { __typename: 'ChapterType'; id: number; fetchedAt: string } | null;
             latestUploadedChapter: { __typename: 'ChapterType'; id: number; uploadDate: string } | null;
@@ -5545,6 +5611,7 @@ export type UpdateLibraryMutation = {
                         name: string;
                         scanlator: string | null;
                         lastReadAt: string;
+                        pageCount: number;
                         lastPageRead: number;
                     } | null;
                     latestReadChapter: {
@@ -5552,6 +5619,7 @@ export type UpdateLibraryMutation = {
                         id: number;
                         sourceOrder: number;
                         lastReadAt: string;
+                        pageCount: number;
                     } | null;
                     latestFetchedChapter: { __typename: 'ChapterType'; id: number; fetchedAt: string } | null;
                     latestUploadedChapter: { __typename: 'ChapterType'; id: number; uploadDate: string } | null;
@@ -5623,6 +5691,7 @@ export type GetUpdateStatusQuery = {
                     name: string;
                     scanlator: string | null;
                     lastReadAt: string;
+                    pageCount: number;
                     lastPageRead: number;
                 } | null;
                 latestReadChapter: {
@@ -5630,6 +5699,7 @@ export type GetUpdateStatusQuery = {
                     id: number;
                     sourceOrder: number;
                     lastReadAt: string;
+                    pageCount: number;
                 } | null;
                 latestFetchedChapter: { __typename: 'ChapterType'; id: number; fetchedAt: string } | null;
                 latestUploadedChapter: { __typename: 'ChapterType'; id: number; uploadDate: string } | null;
@@ -5701,6 +5771,7 @@ export type UpdaterSubscription = {
                     name: string;
                     scanlator: string | null;
                     lastReadAt: string;
+                    pageCount: number;
                     lastPageRead: number;
                 } | null;
                 latestReadChapter: {
@@ -5708,6 +5779,7 @@ export type UpdaterSubscription = {
                     id: number;
                     sourceOrder: number;
                     lastReadAt: string;
+                    pageCount: number;
                 } | null;
                 latestFetchedChapter: { __typename: 'ChapterType'; id: number; fetchedAt: string } | null;
                 latestUploadedChapter: { __typename: 'ChapterType'; id: number; uploadDate: string } | null;
@@ -5804,4 +5876,43 @@ export type WebviewClearCacheCookiesMutationVariables = Exact<{ [key: string]: n
 export type WebviewClearCacheCookiesMutation = {
     __typename: 'Mutation';
     clearCookiesAndCache: { __typename: 'ClearCookiesAndCachePayload'; clientMutationId: string | null };
+};
+
+export type ChallengeSolverStatusFragment = {
+    __typename: 'ChallengeSolverStatusType';
+    solver: Types.ChallengeSolver;
+    phase: Types.ChallengeSolverPhase;
+    progress?: number | null;
+    message?: string | null;
+    installedVersion?: string | null;
+    latestVersion?: string | null;
+    isUpdateAvailable: boolean;
+    isManaged: boolean;
+    isWorking: boolean;
+    updateCheckFailed: boolean;
+};
+
+export type GetChallengeSolverStatusQueryVariables = Exact<{ [key: string]: never }>;
+
+export type GetChallengeSolverStatusQuery = {
+    __typename: 'Query';
+    challengeSolverStatus: ChallengeSolverStatusFragment;
+};
+
+export type UpdateChallengeSolverMutationVariables = Exact<{
+    input?: Types.ChallengeSolverInput;
+}>;
+
+export type UpdateChallengeSolverMutation = {
+    __typename: 'Mutation';
+    updateChallengeSolver: { __typename: 'ChallengeSolverPayload'; status: ChallengeSolverStatusFragment };
+};
+
+export type CheckChallengeSolverUpdateMutationVariables = Exact<{
+    input?: Types.ChallengeSolverInput;
+}>;
+
+export type CheckChallengeSolverUpdateMutation = {
+    __typename: 'Mutation';
+    checkChallengeSolverUpdate: { __typename: 'ChallengeSolverPayload'; status: ChallengeSolverStatusFragment };
 };

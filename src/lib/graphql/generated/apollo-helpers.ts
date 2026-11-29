@@ -1306,6 +1306,11 @@ export type PartialSettingsTypeKeySpecifier = (
     | 'excludeUnreadChapters'
     | 'extensionRepos'
     | 'flareSolverrAsResponseFallback'
+    | 'challengeSolver'
+    | 'byparrUrl'
+    | 'challengeSolverAutoUpdate'
+    | 'challengeSolverManaged'
+    | 'challengeSolverPort'
     | 'flareSolverrEnabled'
     | 'flareSolverrSessionName'
     | 'flareSolverrSessionTtl'
@@ -1408,6 +1413,11 @@ export type PartialSettingsTypeFieldPolicy = {
     excludeUnreadChapters?: FieldPolicy<any> | FieldReadFunction<any>;
     extensionRepos?: FieldPolicy<any> | FieldReadFunction<any>;
     flareSolverrAsResponseFallback?: FieldPolicy<any> | FieldReadFunction<any>;
+    challengeSolver?: FieldPolicy<any> | FieldReadFunction<any>;
+    byparrUrl?: FieldPolicy<any> | FieldReadFunction<any>;
+    challengeSolverAutoUpdate?: FieldPolicy<any> | FieldReadFunction<any>;
+    challengeSolverManaged?: FieldPolicy<any> | FieldReadFunction<any>;
+    challengeSolverPort?: FieldPolicy<any> | FieldReadFunction<any>;
     flareSolverrEnabled?: FieldPolicy<any> | FieldReadFunction<any>;
     flareSolverrSessionName?: FieldPolicy<any> | FieldReadFunction<any>;
     flareSolverrSessionTtl?: FieldPolicy<any> | FieldReadFunction<any>;
@@ -1762,6 +1772,11 @@ export type SettingsKeySpecifier = (
     | 'excludeUnreadChapters'
     | 'extensionRepos'
     | 'flareSolverrAsResponseFallback'
+    | 'challengeSolver'
+    | 'byparrUrl'
+    | 'challengeSolverAutoUpdate'
+    | 'challengeSolverManaged'
+    | 'challengeSolverPort'
     | 'flareSolverrEnabled'
     | 'flareSolverrSessionName'
     | 'flareSolverrSessionTtl'
@@ -1864,6 +1879,11 @@ export type SettingsFieldPolicy = {
     excludeUnreadChapters?: FieldPolicy<any> | FieldReadFunction<any>;
     extensionRepos?: FieldPolicy<any> | FieldReadFunction<any>;
     flareSolverrAsResponseFallback?: FieldPolicy<any> | FieldReadFunction<any>;
+    challengeSolver?: FieldPolicy<any> | FieldReadFunction<any>;
+    byparrUrl?: FieldPolicy<any> | FieldReadFunction<any>;
+    challengeSolverAutoUpdate?: FieldPolicy<any> | FieldReadFunction<any>;
+    challengeSolverManaged?: FieldPolicy<any> | FieldReadFunction<any>;
+    challengeSolverPort?: FieldPolicy<any> | FieldReadFunction<any>;
     flareSolverrEnabled?: FieldPolicy<any> | FieldReadFunction<any>;
     flareSolverrSessionName?: FieldPolicy<any> | FieldReadFunction<any>;
     flareSolverrSessionTtl?: FieldPolicy<any> | FieldReadFunction<any>;
@@ -2017,6 +2037,11 @@ export type SettingsTypeKeySpecifier = (
     | 'excludeUnreadChapters'
     | 'extensionRepos'
     | 'flareSolverrAsResponseFallback'
+    | 'challengeSolver'
+    | 'byparrUrl'
+    | 'challengeSolverAutoUpdate'
+    | 'challengeSolverManaged'
+    | 'challengeSolverPort'
     | 'flareSolverrEnabled'
     | 'flareSolverrSessionName'
     | 'flareSolverrSessionTtl'
@@ -2119,6 +2144,11 @@ export type SettingsTypeFieldPolicy = {
     excludeUnreadChapters?: FieldPolicy<any> | FieldReadFunction<any>;
     extensionRepos?: FieldPolicy<any> | FieldReadFunction<any>;
     flareSolverrAsResponseFallback?: FieldPolicy<any> | FieldReadFunction<any>;
+    challengeSolver?: FieldPolicy<any> | FieldReadFunction<any>;
+    byparrUrl?: FieldPolicy<any> | FieldReadFunction<any>;
+    challengeSolverAutoUpdate?: FieldPolicy<any> | FieldReadFunction<any>;
+    challengeSolverManaged?: FieldPolicy<any> | FieldReadFunction<any>;
+    challengeSolverPort?: FieldPolicy<any> | FieldReadFunction<any>;
     flareSolverrEnabled?: FieldPolicy<any> | FieldReadFunction<any>;
     flareSolverrSessionName?: FieldPolicy<any> | FieldReadFunction<any>;
     flareSolverrSessionTtl?: FieldPolicy<any> | FieldReadFunction<any>;
@@ -2273,8 +2303,10 @@ export type StopDownloaderPayloadFieldPolicy = {
     downloadStatus?: FieldPolicy<any> | FieldReadFunction<any>;
 };
 export type SubscriptionKeySpecifier = (
+    | 'dataChanged'
     | 'downloadChanged'
     | 'downloadStatusChanged'
+    | 'extensionsChanged'
     | 'libraryUpdateStatusChanged'
     | 'syncStatusChanged'
     | 'updateStatusChanged'
@@ -2282,8 +2314,10 @@ export type SubscriptionKeySpecifier = (
     | SubscriptionKeySpecifier
 )[];
 export type SubscriptionFieldPolicy = {
+    dataChanged?: FieldPolicy<any> | FieldReadFunction<any>;
     downloadChanged?: FieldPolicy<any> | FieldReadFunction<any>;
     downloadStatusChanged?: FieldPolicy<any> | FieldReadFunction<any>;
+    extensionsChanged?: FieldPolicy<any> | FieldReadFunction<any>;
     libraryUpdateStatusChanged?: FieldPolicy<any> | FieldReadFunction<any>;
     syncStatusChanged?: FieldPolicy<any> | FieldReadFunction<any>;
     updateStatusChanged?: FieldPolicy<any> | FieldReadFunction<any>;

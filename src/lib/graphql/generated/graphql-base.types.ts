@@ -204,6 +204,12 @@ export type CategoryUpdateType = {
     status: CategoryJobStatus;
 };
 
+export enum ChallengeSolver {
+    Byparr = 'BYPARR',
+    Flaresolverr = 'FLARESOLVERR',
+    Off = 'OFF',
+}
+
 export enum CbzMediaType {
     Compatible = 'COMPATIBLE',
     Legacy = 'LEGACY',
@@ -2162,6 +2168,11 @@ export type PartialSettingsType = Settings & {
     /** @deprecated Replaced with addExtensionStore and removeExtensionStore mutations, replace with extensionStores */
     extensionRepos?: Maybe<Array<Scalars['String']['output']>>;
     flareSolverrAsResponseFallback?: Maybe<Scalars['Boolean']['output']>;
+    challengeSolver?: Maybe<ChallengeSolver>;
+    byparrUrl?: Maybe<Scalars['String']['output']>;
+    challengeSolverAutoUpdate?: Maybe<Scalars['Boolean']['output']>;
+    challengeSolverManaged?: Maybe<Scalars['Boolean']['output']>;
+    challengeSolverPort?: Maybe<Scalars['Int']['output']>;
     flareSolverrEnabled?: Maybe<Scalars['Boolean']['output']>;
     flareSolverrSessionName?: Maybe<Scalars['String']['output']>;
     flareSolverrSessionTtl?: Maybe<Scalars['Int']['output']>;
@@ -2265,6 +2276,11 @@ export type PartialSettingsTypeInput = {
     excludeNotStarted?: InputMaybe<Scalars['Boolean']['input']>;
     excludeUnreadChapters?: InputMaybe<Scalars['Boolean']['input']>;
     flareSolverrAsResponseFallback?: InputMaybe<Scalars['Boolean']['input']>;
+    challengeSolver?: InputMaybe<ChallengeSolver>;
+    byparrUrl?: InputMaybe<Scalars['String']['input']>;
+    challengeSolverAutoUpdate?: InputMaybe<Scalars['Boolean']['input']>;
+    challengeSolverManaged?: InputMaybe<Scalars['Boolean']['input']>;
+    challengeSolverPort?: InputMaybe<Scalars['Int']['input']>;
     flareSolverrEnabled?: InputMaybe<Scalars['Boolean']['input']>;
     flareSolverrSessionName?: InputMaybe<Scalars['String']['input']>;
     flareSolverrSessionTtl?: InputMaybe<Scalars['Int']['input']>;
@@ -2879,6 +2895,11 @@ export type Settings = {
     /** @deprecated Replaced with addExtensionStore and removeExtensionStore mutations, replace with extensionStores */
     extensionRepos?: Maybe<Array<Scalars['String']['output']>>;
     flareSolverrAsResponseFallback?: Maybe<Scalars['Boolean']['output']>;
+    challengeSolver?: Maybe<ChallengeSolver>;
+    byparrUrl?: Maybe<Scalars['String']['output']>;
+    challengeSolverAutoUpdate?: Maybe<Scalars['Boolean']['output']>;
+    challengeSolverManaged?: Maybe<Scalars['Boolean']['output']>;
+    challengeSolverPort?: Maybe<Scalars['Int']['output']>;
     flareSolverrEnabled?: Maybe<Scalars['Boolean']['output']>;
     flareSolverrSessionName?: Maybe<Scalars['String']['output']>;
     flareSolverrSessionTtl?: Maybe<Scalars['Int']['output']>;
@@ -3037,6 +3058,11 @@ export type SettingsType = Settings & {
     /** @deprecated Replaced with addExtensionStore and removeExtensionStore mutations, replace with extensionStores */
     extensionRepos: Array<Scalars['String']['output']>;
     flareSolverrAsResponseFallback: Scalars['Boolean']['output'];
+    challengeSolver: ChallengeSolver;
+    byparrUrl: Scalars['String']['output'];
+    challengeSolverAutoUpdate: Scalars['Boolean']['output'];
+    challengeSolverManaged: Scalars['Boolean']['output'];
+    challengeSolverPort: Scalars['Int']['output'];
     flareSolverrEnabled: Scalars['Boolean']['output'];
     flareSolverrSessionName: Scalars['String']['output'];
     flareSolverrSessionTtl: Scalars['Int']['output'];
@@ -3335,9 +3361,13 @@ export type StringFilterInput = {
 
 export type Subscription = {
     __typename?: 'Subscription';
+    /** Emits "library" when a mutation changed the library (a manga, its categories, the categories or the read state of chapters) and "settings" when the server settings changed, so that a client that is showing that data asks for it again. */
+    dataChanged: Scalars['String']['output'];
     /** @deprecated Replaced with downloadStatusChanged, replace with downloadStatusChanged(input) */
     downloadChanged: DownloadStatus;
     downloadStatusChanged: DownloadUpdates;
+    /** Emits when the list of extensions changed (installed, updated, uninstalled, or new/changed/removed extensions found in the repositories): the "extensions" query should be asked again. */
+    extensionsChanged: Scalars['Boolean']['output'];
     libraryUpdateStatusChanged: UpdaterUpdates;
     syncStatusChanged: SyncStatus;
     /** @deprecated Replaced with updates, replace with updates(input) */
@@ -3992,4 +4022,19 @@ export type WebUiUpdateStatus = {
     info: WebUiUpdateInfo;
     progress: Scalars['Int']['output'];
     state: UpdateState;
+};
+
+export enum ChallengeSolverPhase {
+    Checking = 'CHECKING',
+    Downloading = 'DOWNLOADING',
+    Error = 'ERROR',
+    Extracting = 'EXTRACTING',
+    Idle = 'IDLE',
+    Installing = 'INSTALLING',
+    Running = 'RUNNING',
+    Starting = 'STARTING',
+}
+
+export type ChallengeSolverInput = {
+    clientMutationId?: InputMaybe<Scalars['String']['input']>;
 };
