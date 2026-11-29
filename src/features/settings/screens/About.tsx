@@ -25,6 +25,7 @@ import { epochToDate } from '@/base/utils/DateHelper.ts';
 import { useAppTitle } from '@/features/navigation-bar/hooks/useAppTitle.ts';
 import { DebugInformation } from '@/features/settings/components/DebugInformation.tsx';
 import Stack from '@mui/material/Stack';
+import { ChallengeSolverAboutSection } from '@/features/challenge-solver/components/ChallengeSolverAboutSection.tsx';
 
 export function About() {
     const { t } = useLingui();
@@ -151,6 +152,7 @@ export function About() {
                     />
                 </ListItem>
             </List>
+            <ChallengeSolverAboutSection />
             <Divider />
             <List
                 subheader={

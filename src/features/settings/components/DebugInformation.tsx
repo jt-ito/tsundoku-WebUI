@@ -72,6 +72,7 @@ const PRIVACY_UNSAFE_SERVER_SETTINGS: (keyof ServerSettings)[] = [
     'downloadsPath',
     'localSourcePath',
     'flareSolverrUrl',
+    'byparrUrl',
     'flareSolverrSessionName',
     'databaseUrl',
     'syncYomiHost',
