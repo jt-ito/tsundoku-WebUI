@@ -18,10 +18,12 @@ import type {
 } from '@/features/settings/Settings.types.ts';
 import { ImageProcessingTargetMode, ImageProcessingType } from '@/features/settings/Settings.types.ts';
 import { GridLayout } from '@/base/Base.types';
+import type { ValueToDisplayData } from '@/base/Base.types';
 import { getDefaultLanguages } from '@/base/utils/Languages.ts';
 import type { SelectSettingValue, SelectSettingValueDisplayInfo } from '@/base/components/settings/SelectSetting.tsx';
 import {
     AuthMode,
+    ChallengeSolver,
     KoreaderSyncChecksumMethod,
     KoreaderSyncConflictStrategy,
     StartSyncResult,
@@ -83,6 +85,10 @@ export const SERVER_SETTINGS_METADATA_DEFAULT: MetadataServerSettings = {
     // history
     hideHistory: false,
 
+    // home
+    homeHiddenCategories: [],
+    homeCategoriesChosen: false,
+
     // tracking
     updateProgressAfterReading: true,
     updateProgressManualMarkRead: false,
@@ -131,6 +137,13 @@ export const AUTH_MODES_SELECT_VALUES: SelectSettingValue<AuthMode>[] = AUTH_MOD
     mode,
     AUTH_MODES_TO_TRANSLATION[mode],
 ]);
+
+export const CHALLENGE_SOLVERS = [ChallengeSolver.Off, ChallengeSolver.Flaresolverr, ChallengeSolver.Byparr];
+export const CHALLENGE_SOLVER_DISPLAY_DATA: ValueToDisplayData<ChallengeSolver> = {
+    [ChallengeSolver.Off]: { title: msg`Off`, icon: null },
+    [ChallengeSolver.Flaresolverr]: { title: 'FlareSolverr', icon: null },
+    [ChallengeSolver.Byparr]: { title: 'Byparr', icon: null },
+};
 
 const WEB_UI_FLAVORS = Object.values(WebUiFlavor);
 const WEB_UI_FLAVOR_TO_TRANSLATION: { [flavor in WebUiFlavor]: SelectSettingValueDisplayInfo } = {

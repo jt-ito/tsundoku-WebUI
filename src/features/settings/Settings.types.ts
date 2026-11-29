@@ -20,6 +20,7 @@ import type {
     SettingsDownloadConversionHeader,
 } from '@/lib/graphql/generated/graphql-base.types.ts';
 import type { MetadataHistorySettings } from '@/features/history/History.types.ts';
+import type { MetadataHomeSettings } from '@/features/home/Home.types.ts';
 import type { GetServerSettingsQuery } from '@/lib/graphql/generated/graphql.ts';
 
 export type MetadataServerSettingKeys = keyof MetadataServerSettings;
@@ -34,7 +35,8 @@ export type MetadataServerSettings = MetadataDownloadSettings &
     MetadataTrackingSettings &
     MetadataUpdateSettings &
     MetadataThemeSettings &
-    MetadataHistorySettings;
+    MetadataHistorySettings &
+    MetadataHomeSettings;
 
 export interface ISearchSettings {
     ignoreFilters: boolean;

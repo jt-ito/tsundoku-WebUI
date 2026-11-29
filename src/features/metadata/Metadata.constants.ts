@@ -312,6 +312,9 @@ export const APP_METADATA: Record<
     isStaticNav: {
         convert: convertToBoolean,
     },
+    navBarSide: {
+        convert: convertToNumber, // ReaderNavBarSide (enum)
+    },
     overlayMode: {
         convert: convertToNumber, // ReaderOverlayMode (enum)
     },
@@ -364,6 +367,12 @@ export const APP_METADATA: Record<
         convert: convertToBoolean,
     },
     hideHistory: {
+        convert: convertToBoolean,
+    },
+    homeHiddenCategories: {
+        convert: convertToObject<number[]>,
+    },
+    homeCategoriesChosen: {
         convert: convertToBoolean,
     },
     scrollAmount: {
@@ -512,6 +521,10 @@ export const GLOBAL_METADATA_KEYS: AppMetadataKeys[] = [
 
     // history
     'hideHistory',
+
+    // home
+    'homeHiddenCategories',
+    'homeCategoriesChosen',
 
     // tracking
     'updateProgressAfterReading',
