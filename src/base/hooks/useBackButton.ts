@@ -57,6 +57,15 @@ export const useBackButton = () => {
 
         const canNavigateBack = backDelta < 0;
         if (!canNavigateBack) {
+            // The page list above may know nothing about this page, but the browser can still have the page the user came
+            // from: react-router numbers the entries of a session, 0 being the first. Only when nothing lies before
+            // this page does back lead to the library.
+            const entryIndex: unknown = window.history.state?.idx;
+            if (typeof entryIndex === 'number' && entryIndex > 0) {
+                navigate(-1);
+                return;
+            }
+
             navigate(AppRoutes.library.path());
             return;
         }
