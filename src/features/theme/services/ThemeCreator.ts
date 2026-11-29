@@ -11,49 +11,40 @@ import { createTheme as createMuiTheme, responsiveFontSizes, useTheme } from '@m
 import { useCallback } from 'react';
 // oxlint-disable-next-line no-restricted-imports
 import { deepmerge } from '@mui/utils';
-import { complement, hsl, parseToHsl } from 'polished';
-import type { HslaColor, HslColor } from 'polished/lib/types/color';
+import { complement } from 'polished';
 import type { AppTheme } from '@/features/theme/services/AppThemes.ts';
+import type { ThemeTokens } from '@/features/theme/Themes.ts';
 import { defaultPromiseErrorHandler } from '@/lib/DefaultPromiseErrorHandler.ts';
 import { applyStyles } from '@/base/utils/ApplyStyles.ts';
 import type { TAppThemeContext } from '@/features/theme/AppTheme.types.ts';
 import { ThemeMode } from '@/features/theme/AppTheme.types.ts';
 import { ThemeFontLoader } from '@/features/theme/services/ThemeFontLoader.ts';
-import { coerceIn } from '@/lib/HelperFunctions.ts';
 import { MediaQuery } from '@/base/utils/MediaQuery.tsx';
 import { FORK_COMPONENT_OVERRIDES } from '@/features/theme/services/ForkComponentOverrides.ts';
 
+declare module '@mui/material/styles' {
+    interface Theme {
+        /** neutral tokens of the theme for the current mode (full color schemes), applied by ThemeBridge */
+        tsuTokens?: ThemeTokens;
+    }
+}
+
 const SCROLLBAR_SIZE = 14;
 
-const isNeutralColor = (color: HslColor | HslaColor): boolean => {
-    const isDesaturated = color.saturation < 0.08;
-    const isNearBlack = color.lightness < 0.03;
-    const isNearWhite = color.lightness > 0.97;
-
-    return isDesaturated || isNearBlack || isNearWhite;
-};
-
-const createBackgroundColors = (color: string, lightnessPaper: number, lightnessDefault: number): TypeBackground => {
-    const colorHsl = parseToHsl(color);
-
-    const saturationBoost = isNeutralColor(colorHsl) ? 0 : 0.15;
-    const saturation = coerceIn(colorHsl.saturation + saturationBoost, 0, 1);
-
-    return {
-        paper: hsl(colorHsl.hue, saturation, lightnessPaper),
-        default: hsl(colorHsl.hue, saturation, lightnessDefault),
-    };
-};
+// what pure black (OLED) mode replaces: the backgrounds and surfaces, not the text
+const PURE_BLACK_TOKENS = ['bg', 'bg-subtle', 'surface', 'surface-raised', 'surface-overlay', 'cover-placeholder'];
 
 const getBackgroundColor = (
     type: 'light' | 'dark',
     appTheme: AppTheme['muiTheme'],
     theme: Theme,
     setPureBlackMode: boolean = false,
+    tokens?: ThemeTokens,
 ): (Partial<TypeBackground> & Partial<PaletteBackgroundChannel>) | undefined => {
     if (setPureBlackMode) {
         return {
-            paper: '#000',
+            // pure black: --surface / --bg of the pure-black tokens
+            paper: '#0a0a0b',
             default: '#000',
         };
     }
@@ -63,7 +54,13 @@ const getBackgroundColor = (
             return appTheme.colorSchemes.light.palette.background;
         }
 
-        return createBackgroundColors(theme.colorSchemes.light.palette.primary.dark, 0.87, 0.93);
+        // a full color scheme: legacy MUI screens and the theme previews use its background and surface
+        if (tokens?.bg && tokens.surface) {
+            return { default: tokens.bg, paper: tokens.surface };
+        }
+
+        // the --bg / --surface tokens of the new UI (src/ui/theme/tokens.css), so MUI surfaces blend in
+        return { default: '#f5f6f7', paper: '#ffffff' };
     }
 
     if (type === 'dark' && !!theme.colorSchemes.dark) {
@@ -71,7 +68,12 @@ const getBackgroundColor = (
             return appTheme.colorSchemes.dark.palette.background;
         }
 
-        return createBackgroundColors(theme.colorSchemes.dark.palette.primary.dark, 0.06, 0.03);
+        if (tokens?.bg && tokens.surface) {
+            return { default: tokens.bg, paper: tokens.surface };
+        }
+
+        // the --bg / --surface tokens of the new UI (src/ui/theme/tokens.css), so MUI surfaces blend in
+        return { default: '#121417', paper: '#171a1e' };
     }
 
     return undefined;
@@ -121,6 +123,7 @@ export const createAppColorTheme = (
     dynamicColor: TAppThemeContext['dynamicColor'],
     setPureBlackMode: boolean,
     mode: Exclude<ThemeMode, ThemeMode.SYSTEM>,
+    tokens?: AppTheme['tokens'],
 ): AppTheme['muiTheme'] => {
     const appThemeWithDominantPrimaryColor = createAppThemeWithDynamicColors(
         dynamicColor?.average.hex,
@@ -142,6 +145,8 @@ export const createAppColorTheme = (
                               'light',
                               appThemeWithDominantPrimaryColor,
                               themePrimaryColorForBackground,
+                              false,
+                              tokens?.light,
                           ),
                       },
                   }
@@ -154,6 +159,7 @@ export const createAppColorTheme = (
                               appThemeWithDominantPrimaryColor,
                               themePrimaryColorForBackground,
                               setPureBlackMode,
+                              tokens?.dark,
                           ),
                       },
                   }
@@ -180,7 +186,15 @@ export const createTheme = (
     const isDarkMode = mode === ThemeMode.DARK;
     const setPureBlackMode = isDarkMode && pureBlackMode;
 
-    const appColorTheme = createAppColorTheme(appTheme.muiTheme, dynamicColor, setPureBlackMode, mode);
+    const appColorTheme = createAppColorTheme(appTheme.muiTheme, dynamicColor, setPureBlackMode, mode, appTheme.tokens);
+
+    // pure black still wins over the dark backgrounds and surfaces of a color scheme
+    const modeTokens = appTheme.tokens?.[mode];
+    const tsuTokens = modeTokens
+        ? Object.fromEntries(
+              Object.entries(modeTokens).filter(([name]) => !(setPureBlackMode && PURE_BLACK_TOKENS.includes(name))),
+          )
+        : undefined;
 
     const themeForColors = createMuiTheme({ ...appColorTheme, defaultColorScheme: mode });
 
@@ -261,7 +275,7 @@ export const createTheme = (
         }),
     );
 
-    return responsiveFontSizes(suwayomiTheme);
+    return Object.assign(responsiveFontSizes(suwayomiTheme), { tsuTokens });
 };
 
 let theme: Theme;
