@@ -16,7 +16,11 @@ import Box from '@mui/material/Box';
 import { AwaitableComponent } from 'awaitable-component';
 import { WebViewModal } from '@/features/webview/components/WebViewModal.tsx';
 import { AppContext } from '@/base/contexts/AppContext.tsx';
-import { DefaultNavBar } from '@/features/navigation-bar/components/DefaultNavBar.tsx';
+import { AppShell } from '@/ui/shell/AppShell.tsx';
+import { ThemeBridge } from '@/ui/theme/ThemeBridge.tsx';
+import { TooltipProvider } from '@/ui/components/primitives.tsx';
+import { CommandPaletteProvider } from '@/ui/shell/CommandPalette.tsx';
+import { ACTIVITY_PATH, HOME_PATH } from '@/ui/shell/navItems.tsx';
 import { requestManager } from '@/lib/requests/RequestManager.ts';
 import { WebUIUpdateChecker } from '@/features/app-updates/components/WebUIUpdateChecker.tsx';
 import { ServerUpdateChecker } from '@/features/app-updates/components/ServerUpdateChecker.tsx';
@@ -24,7 +28,6 @@ import { lazyLoadFallback } from '@/base/utils/LazyLoad.tsx';
 import { ErrorBoundary } from '@/base/components/feedback/ErrorBoundary.tsx';
 import { useNavBarContext } from '@/features/navigation-bar/NavbarContext.tsx';
 import { AppRoutes } from '@/base/AppRoute.constants.ts';
-import { useMetadataServerSettings } from '@/features/settings/services/ServerSettingsMetadata.ts';
 import { MediaQuery } from '@/base/utils/MediaQuery.tsx';
 import { BrowseTab } from '@/features/browse/Browse.types.ts';
 import { LoginPage } from '@/features/authentication/screens/LoginPage.tsx';
@@ -37,24 +40,27 @@ import { ImageProcessingType } from '@/features/settings/Settings.types.ts';
 import { MigrationFABIndicator } from '@/features/migration/components/MigrationFABIndicator.tsx';
 import { MigrationManager } from '@/features/migration/MigrationManager.ts';
 import { useReloadOnNewVersion } from '@/lib/utils/ReloadOnNewVersion.ts';
+import { PullToRefresh } from '@/base/components/PullToRefresh.tsx';
 import { usePinchZoomOnlyInReader } from '@/lib/utils/PinchZoom.ts';
 import { useBlurInputOnScroll } from '@/lib/utils/BlurInputOnScroll.ts';
-import { SplashScreen } from '@/features/authentication/components/SplashScreen.tsx';
+import { SplashScreen } from '@/ui/components/SplashScreen.tsx';
 import { OfflineBanner } from '@/features/offline/components/OfflineBanner.tsx';
 import { OfflineProgressSync } from '@/features/offline/OfflineProgressSync.ts';
 import { d } from 'koration';
 import { OffsetContainer } from '@/base/OffsetComponent.tsx';
 
-const { Browse } = loadable(() => import('@/features/browse/screens/Browse.tsx'), lazyLoadFallback);
 const { Downloads } = loadable(() => import('@/features/downloads/screens/Downloads.tsx'), lazyLoadFallback);
-const { Library } = loadable(() => import('@/features/library/screens/Library.tsx'), lazyLoadFallback);
-const { Manga } = loadable(() => import('@/features/manga/screens/Manga.tsx'), lazyLoadFallback);
+const { LibraryScreen: Library } = loadable(() => import('@/ui/library/LibraryScreen.tsx'), lazyLoadFallback);
+const { HomeScreen } = loadable(() => import('@/ui/home/HomeScreen.tsx'), lazyLoadFallback);
+const { SeriesScreen } = loadable(() => import('@/ui/series/SeriesScreen.tsx'), lazyLoadFallback);
+const { ActivityScreen } = loadable(() => import('@/ui/activity/ActivityScreen.tsx'), lazyLoadFallback);
+const { BrowseScreen } = loadable(() => import('@/ui/browse/BrowseScreen.tsx'), lazyLoadFallback);
+const { SettingsScreen } = loadable(() => import('@/ui/settings/SettingsScreen.tsx'), lazyLoadFallback);
 const { SearchAll } = loadable(() => import('@/features/global-search/screens/SearchAll.tsx'), lazyLoadFallback);
 const { MigrationManualSearch } = loadable(
     () => import('@/features/migration/screens/MigrationManualSearch.tsx'),
     lazyLoadFallback,
 );
-const { Settings } = loadable(() => import('@/features/settings/screens/Settings.tsx'), lazyLoadFallback);
 const { About } = loadable(() => import('@/features/settings/screens/About.tsx'), lazyLoadFallback);
 const { Backup } = loadable(() => import('@/features/backup/screens/Backup.tsx'), lazyLoadFallback);
 const { CategorySettings } = loadable(
@@ -70,8 +76,6 @@ const { ExtensionInfo } = loadable(
     () => import('@/features/extension/info/screens/ExtensionInfo.tsx'),
     lazyLoadFallback,
 );
-const { Updates } = loadable(() => import('@/features/updates/screens/Updates.tsx'), lazyLoadFallback);
-const { History } = loadable(() => import('@/features/history/screens/History.tsx'), lazyLoadFallback);
 const { LibrarySettings } = loadable(() => import('@/features/library/screens/LibrarySettings.tsx'), lazyLoadFallback);
 const { DownloadSettings } = loadable(
     () => import('@/features/downloads/screens/DownloadSettings.tsx'),
@@ -206,6 +210,8 @@ const InitialBackgroundRequests = () => {
  * E.g. in case a view is open, which does not subscribe to the download updates, finished downloads are never received
  * and thus, data of existing chapters/mangas in the cache get outdated
  */
+const EXTENSION_REFRESH_MIN_INTERVAL_MS = 30_000;
+
 const BackgroundSubscriptions = () => {
     const { isAuthRequired, accessToken } = AuthManager.useSession();
 
@@ -214,6 +220,36 @@ const BackgroundSubscriptions = () => {
     requestManager.useDownloadSubscription({ skip: skipConnection });
     requestManager.useUpdaterSubscription({ skip: skipConnection });
     requestManager.useWebUIUpdateSubscription({ skip: skipConnection });
+    requestManager.useExtensionsChangedSubscription({ skip: skipConnection });
+    requestManager.useDataChangedSubscription({ skip: skipConnection });
+
+    // A safety net for the subscription (a phone drops its connection while the page is in the background): ask for the
+    // extension list again when the page is shown again, at most every 30 seconds. Nothing is asked while it is hidden.
+    useEffect(() => {
+        if (skipConnection) {
+            return () => {};
+        }
+
+        let lastRefresh = 0;
+        const refresh = () => {
+            if (
+                document.visibilityState !== 'visible' ||
+                Date.now() - lastRefresh < EXTENSION_REFRESH_MIN_INTERVAL_MS
+            ) {
+                return;
+            }
+            lastRefresh = Date.now();
+            requestManager.refreshExtensionList();
+        };
+
+        document.addEventListener('visibilitychange', refresh);
+        window.addEventListener('focus', refresh);
+
+        return () => {
+            document.removeEventListener('visibilitychange', refresh);
+            window.removeEventListener('focus', refresh);
+        };
+    }, [skipConnection]);
     requestManager.useSyncSubscription({ skip: skipConnection });
 
     return null;
@@ -281,10 +317,6 @@ const MainApp = () => {
     const { navBarWidth, appBarHeight, bottomBarHeight } = useNavBarContext();
     const isMobileWidth = MediaQuery.useIsMobileWidth();
 
-    const {
-        settings: { hideHistory },
-    } = useMetadataServerSettings();
-
     return (
         <Box
             id="appMainContainer"
@@ -313,10 +345,8 @@ const MainApp = () => {
 
                     <Route element={<PrivateRoutes />}>
                         {/* General Routes */}
-                        <Route
-                            path={AppRoutes.root.match}
-                            element={<Navigate to={AppRoutes.library.path()} replace />}
-                        />
+                        <Route path={AppRoutes.root.match} element={<Navigate to={HOME_PATH} replace />} />
+                        <Route path="home" element={<HomeScreen />} />
                         <Route
                             path={AppRoutes.matchAll.match}
                             element={<Navigate to={AppRoutes.root.path} replace />}
@@ -324,7 +354,7 @@ const MainApp = () => {
                         {isMobileWidth && <Route path={AppRoutes.more.match} element={<More />} />}
                         <Route path={AppRoutes.about.match} element={<About />} />
                         <Route path={AppRoutes.settings.match}>
-                            <Route index element={<Settings />} />
+                            <Route index element={<SettingsScreen />} />
                             <Route path={AppRoutes.settings.children.categories.match} element={<CategorySettings />} />
                             <Route path={AppRoutes.settings.children.reader.match} element={<GlobalReaderSettings />} />
                             <Route path={AppRoutes.settings.children.library.match}>
@@ -402,13 +432,16 @@ const MainApp = () => {
                         <Route path={AppRoutes.downloads.match} element={<Downloads />} />
                         <Route path={AppRoutes.manga.match}>
                             <Route path={AppRoutes.manga.children.reader.match} element={null} />
-                            <Route index element={<Manga />} />
+                            <Route index element={<SeriesScreen />} />
                         </Route>
                         <Route path={AppRoutes.library.match} element={<Library />} />
-                        <Route path={AppRoutes.updates.match} element={<Updates />} />
-                        {!hideHistory && <Route path={AppRoutes.history.match} element={<History />} />}
-                        <Route path={AppRoutes.browse.match} element={<Browse />} />
-                        <Route path={AppRoutes.browse.match} element={<Browse />} />
+                        <Route path={AppRoutes.updates.match} element={<Navigate to={ACTIVITY_PATH} replace />} />
+                        <Route path="activity" element={<ActivityScreen />} />
+                        <Route
+                            path={AppRoutes.history.match}
+                            element={<Navigate to={`${ACTIVITY_PATH}?tab=read`} replace />}
+                        />
+                        <Route path={AppRoutes.browse.match} element={<BrowseScreen />} />
                         <Route path={AppRoutes.migrate.match}>
                             <Route index element={<Migration />} />
                             <Route path={AppRoutes.migrate.children.singleMangaSearch.match} element={<SearchAll />} />
@@ -443,45 +476,51 @@ const OffsetContainerRoot = ({ children }: { children?: ReactNode }) => {
 
 export const App: React.FC = () => (
     <AppContext>
-        <ScrollToTop />
-        <PinchZoomGuard />
-        <AwaitableComponent.Root />
+        <TooltipProvider>
+            <CommandPaletteProvider>
+                <ScrollToTop />
+                <PinchZoomGuard />
+                <PullToRefresh />
+                <AwaitableComponent.Root />
 
-        <ReactRouterSetter />
+                <ReactRouterSetter />
 
-        <CssBaseline enableColorScheme />
+                <CssBaseline enableColorScheme />
+                <ThemeBridge />
 
-        <AuthGuard>
-            <InitializeGuard>
-                <ServerUpdateChecker />
-                <WebUIUpdateChecker />
-                <InitialBackgroundRequests />
-                <BackgroundSubscriptions />
-                <ReloadOnNewVersion />
-                <ResumeMigration />
+                <AuthGuard>
+                    <InitializeGuard>
+                        <ServerUpdateChecker />
+                        <WebUIUpdateChecker />
+                        <InitialBackgroundRequests />
+                        <BackgroundSubscriptions />
+                        <ReloadOnNewVersion />
+                        <ResumeMigration />
 
-                <Box sx={{ display: 'flex' }}>
-                    <OffsetContainerRoot>
-                        <Box
-                            sx={{
-                                flexShrink: 0,
-                                position: 'relative',
-                                height: '100vh',
-                                '@supports (height: 100dvh)': { height: '100dvh' },
-                            }}
-                        >
-                            <DefaultNavBar />
+                        <Box sx={{ display: 'flex' }}>
+                            <OffsetContainerRoot>
+                                <Box
+                                    sx={{
+                                        flexShrink: 0,
+                                        position: 'relative',
+                                        height: '100vh',
+                                        '@supports (height: 100dvh)': { height: '100dvh' },
+                                    }}
+                                >
+                                    <AppShell />
+                                </Box>
+                                <Routes>
+                                    <Route path={AppRoutes.matchAll.match} element={<MainApp />} />
+                                    <Route path={AppRoutes.reader.match} element={<ReaderApp />} />
+                                </Routes>
+                            </OffsetContainerRoot>
                         </Box>
-                        <Routes>
-                            <Route path={AppRoutes.matchAll.match} element={<MainApp />} />
-                            <Route path={AppRoutes.reader.match} element={<ReaderApp />} />
-                        </Routes>
-                    </OffsetContainerRoot>
-                </Box>
-                <MigrationFABIndicator />
-                <OfflineBanner />
-                <WebViewModal />
-            </InitializeGuard>
-        </AuthGuard>
+                        <MigrationFABIndicator />
+                        <OfflineBanner />
+                        <WebViewModal />
+                    </InitializeGuard>
+                </AuthGuard>
+            </CommandPaletteProvider>
+        </TooltipProvider>
     </AppContext>
 );

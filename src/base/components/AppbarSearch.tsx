@@ -13,6 +13,8 @@ import CloseIcon from '@mui/icons-material/Close';
 import IconButton from '@mui/material/IconButton';
 import Autocomplete from '@mui/material/Autocomplete';
 import Box from '@mui/material/Box';
+import Portal from '@mui/material/Portal';
+import { Search as SearchLucideIcon } from 'lucide-react';
 import { useQueryParam, StringParam } from 'use-query-params';
 import { useLocation } from 'react-router-dom';
 import { alpha, useTheme } from '@mui/material/styles';
@@ -35,6 +37,8 @@ import List from '@mui/material/List';
 import { ListSubheader } from '@/base/components/lists/ListSubheader.tsx';
 import Button from '@mui/material/Button';
 import { OffsetContainer } from '@/base/OffsetComponent.tsx';
+import popup from '@/base/components/appbarSearchPopup.module.css';
+import overlay from '@/ui/shell/palette.module.css';
 
 /** Enough to be worth scrolling through, few enough to not cover the whole screen on mobile. */
 const MAX_SUGGESTIONS = 8;
@@ -63,6 +67,18 @@ interface IProps {
     liveSearch?: boolean;
 }
 
+// the field of the popup: no underline, the pill around it is the field
+const POPUP_FIELD_SX = {
+    '& .MuiInput-underline:before, & .MuiInput-underline:after, & .MuiInput-underline:hover:not(.Mui-disabled, .Mui-error):before':
+        { display: 'none' },
+    // 16px: iOS zooms into smaller inputs
+    '& .MuiInputBase-input': { fontSize: 'var(--text-lg)', color: 'var(--text)', py: 1.5 },
+};
+
+/**
+ * On phones (when it can be closed) the search is a floating pill with the suggestions under it instead of a field in
+ * the app bar, which hid the title of the page and left a few characters of room to type in.
+ */
 export const AppbarSearch: React.FunctionComponent<IProps> = (props) => {
     const { searchHistoryKey, isClosable = true, suggestions = STABLE_EMPTY_ARRAY, liveSearch = false } = props;
 
@@ -71,12 +87,15 @@ export const AppbarSearch: React.FunctionComponent<IProps> = (props) => {
     const { setHideTitle, navBarWidth } = useNavBarContext();
     const scrollbarYSize = MediaQuery.useGetScrollbarSize('Y');
     const forceUpdate = useForceUpdate();
+    const isMobileWidth = MediaQuery.useIsMobileWidth();
+    const isPopup = isClosable && isMobileWidth;
+    const [pillElement, setPillElement] = useState<HTMLDivElement | null>(null);
 
     const [prevLocationKey, setPrevLocationKey] = useState<string>();
     const location = useLocation();
 
     const [query, setQuery] = useQueryParam(SearchParam.QUERY, StringParam);
-    const [isSearchOpen, setIsSearchOpen] = useState(!isClosable || !!query);
+    const [isSearchOpen, setIsSearchOpen] = useState(!isClosable || (!isPopup && !!query));
     const inputRef = React.useRef<HTMLInputElement>(undefined);
 
     const [searchString, setSearchString] = useState(query ?? '');
@@ -105,11 +124,11 @@ export const AppbarSearch: React.FunctionComponent<IProps> = (props) => {
             isLiveCommitRef.current = false;
         } else {
             setSearchString(query ?? '');
-            setIsSearchOpen(!isClosable || !!query);
+            setIsSearchOpen(!isClosable || (!isPopup && !!query));
         }
     }
 
-    const isOpen = isSearchOpen || !!query;
+    const isOpen = isPopup ? isSearchOpen : isSearchOpen || !!query;
 
     const debouncedSearchString = useDebounce(searchString, SUGGESTION_DEBOUNCE_MS).trim();
     const showHistoryOptions = !debouncedSearchString;
@@ -247,15 +266,30 @@ export const AppbarSearch: React.FunctionComponent<IProps> = (props) => {
             });
         }
 
-        setHideTitle(isOpen);
+        // the popup floats over the page: the title stays
+        setHideTitle(isOpen && !isPopup);
         return () => {
             setHideTitle(false);
             setHideSuggestions(false);
         };
     }, [isOpen]);
 
+    const trigger = (
+        <CustomTooltip title={query ? t`Search: ${query}` : t`Search`}>
+            <IconButton
+                onClick={() => updateSearchOpenState(true)}
+                // a search that is applied shows on the button while the popup is closed
+                color={isPopup && query ? 'primary' : 'inherit'}
+                aria-label={t`Search`}
+                aria-expanded={isOpen}
+            >
+                <SearchIcon />
+            </IconButton>
+        </CustomTooltip>
+    );
+
     if (isOpen) {
-        return (
+        const field = (
             <Autocomplete<SearchSuggestion, false, true, true>
                 open={focused && !hideSuggestions}
                 freeSolo
@@ -270,8 +304,8 @@ export const AppbarSearch: React.FunctionComponent<IProps> = (props) => {
                 slotProps={{
                     paper: {
                         sx: {
-                            mt: 0.5,
-                            borderRadius: '10px',
+                            mt: isPopup ? 1 : 0.5,
+                            borderRadius: isPopup ? 'var(--radius-lg)' : '10px',
                             overflow: 'hidden',
                             backgroundImage: 'none',
                             border: `1px solid ${alpha(theme.palette.text.primary, 0.12)}`,
@@ -282,11 +316,18 @@ export const AppbarSearch: React.FunctionComponent<IProps> = (props) => {
                         placement: 'bottom-start',
                         // the field sits in the fixed app bar: an absolutely positioned popper would scroll away with the page
                         popperOptions: { strategy: 'fixed' },
-                        sx: {
-                            [theme.breakpoints.down('md')]: {
-                                width: `calc(100vw - ${navBarWidth}px - ${scrollbarYSize}px) !important`,
-                            },
-                        },
+                        // in the popup the list is as wide as the pill and lines up with it
+                        ...(isPopup ? { anchorEl: pillElement } : {}),
+                        sx: isPopup
+                            ? {
+                                  width: pillElement ? `${pillElement.offsetWidth}px !important` : undefined,
+                                  zIndex: 1301,
+                              }
+                            : {
+                                  [theme.breakpoints.down('md')]: {
+                                      width: `calc(100vw - ${navBarWidth}px - ${scrollbarYSize}px) !important`,
+                                  },
+                              },
                     },
                 }}
                 options={showHistoryOptions ? historyOptions : suggestionOptions}
@@ -393,32 +434,66 @@ export const AppbarSearch: React.FunctionComponent<IProps> = (props) => {
                             onCancel={cancelSearch}
                             onBlur={handleBlur}
                             inputRef={inputRef}
-                            sx={theme.applyStyles('light', {
-                                '& .MuiInput-underline:before': {
-                                    borderBottomColor: 'primary.contrastText', // Default color
-                                },
-                                '& .MuiInput-underline:hover:before': {
-                                    borderBottomColor: 'primary.contrastText', // Hover color
-                                },
-                                '& .MuiInput-underline:after': {
-                                    borderBottomColor: 'primary.dark', // Focused color
-                                },
-                            })}
+                            sx={
+                                isPopup
+                                    ? POPUP_FIELD_SX
+                                    : theme.applyStyles('light', {
+                                          '& .MuiInput-underline:before': {
+                                              borderBottomColor: 'primary.contrastText', // Default color
+                                          },
+                                          '& .MuiInput-underline:hover:before': {
+                                              borderBottomColor: 'primary.contrastText', // Hover color
+                                          },
+                                          '& .MuiInput-underline:after': {
+                                              borderBottomColor: 'primary.dark', // Focused color
+                                          },
+                                      })
+                            }
                             cancelButtonProps={{
-                                sx: theme.applyStyles('light', { color: 'primary.contrastText' }),
+                                sx: isPopup
+                                    ? { color: 'var(--text-muted)' }
+                                    : theme.applyStyles('light', { color: 'primary.contrastText' }),
                             }}
                         />
                     </Box>
                 )}
             />
         );
+
+        if (!isPopup) {
+            return field;
+        }
+
+        return (
+            <>
+                {trigger}
+                <Portal>
+                    <div
+                        className={overlay.overlay}
+                        // a tap outside the pill closes it; what was typed and applied stays
+                        onPointerDown={(e) => {
+                            if (e.target === e.currentTarget) {
+                                updateSearchOpenState(false);
+                            }
+                        }}
+                    />
+                    <div
+                        ref={setPillElement}
+                        className={popup.pill}
+                        role="search"
+                        onKeyDown={(e) => {
+                            if (e.key === 'Escape') {
+                                updateSearchOpenState(false);
+                            }
+                        }}
+                    >
+                        <SearchLucideIcon aria-hidden className={popup.icon} />
+                        <div className={popup.field}>{field}</div>
+                    </div>
+                </Portal>
+            </>
+        );
     }
 
-    return (
-        <CustomTooltip title={t`Search`}>
-            <IconButton onClick={() => updateSearchOpenState(true)} color="inherit">
-                <SearchIcon />
-            </IconButton>
-        </CustomTooltip>
-    );
+    return trigger;
 };

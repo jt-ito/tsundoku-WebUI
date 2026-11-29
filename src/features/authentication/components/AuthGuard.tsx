@@ -9,7 +9,7 @@
 import type { ReactNode } from 'react';
 import { useEffect, useRef } from 'react';
 import { CombinedGraphQLErrors } from '@apollo/client';
-import { SplashScreen } from '@/features/authentication/components/SplashScreen.tsx';
+import { SplashScreen } from '@/ui/components/SplashScreen.tsx';
 import { requestManager } from '@/lib/requests/RequestManager.ts';
 import { AuthManager } from '@/features/authentication/AuthManager.ts';
 import { defaultPromiseErrorHandler } from '@/lib/DefaultPromiseErrorHandler.ts';
