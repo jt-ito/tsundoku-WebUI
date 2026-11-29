@@ -1,0 +1,108 @@
+/* lined up with the 48px selection button: 48px from the right edge, centred on it */
+.single,
+.pill {
+    position: fixed;
+    right: calc(48px + 4px + env(safe-area-inset-right));
+    bottom: var(--scroll-bottom);
+    z-index: var(--z-sticky);
+    border: 1px solid var(--border-strong);
+    background: color-mix(in oklab, var(--surface-overlay) 88%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: var(--text);
+    box-shadow: var(--shadow-md);
+    transition:
+        opacity var(--duration-slow) var(--ease-out),
+        transform var(--duration-slow) var(--ease-out),
+        visibility var(--duration-slow);
+}
+/* phones: left of the letter index (4px from the edge, 22px wide) so the two never overlap */
+@media (max-width: 899px) {
+    .single,
+    .pill {
+        right: calc(34px + env(safe-area-inset-right));
+    }
+}
+
+.hidden {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(6px);
+    pointer-events: none;
+}
+
+.single {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border-radius: var(--radius-full);
+    cursor: pointer;
+}
+.single:hover {
+    background: var(--surface-overlay);
+}
+.single:active {
+    transform: scale(0.94);
+}
+.arrow {
+    width: 18px;
+    height: 18px;
+    transition: transform var(--duration-normal) var(--ease-out);
+}
+/* one arrow that turns, so switching between "to top" and "to bottom" reads as the same control */
+.flipped {
+    transform: rotate(180deg);
+}
+
+.pill {
+    display: flex;
+    flex-direction: column;
+    width: 40px;
+    overflow: hidden;
+    border-radius: var(--radius-full);
+}
+.half {
+    display: grid;
+    place-items: center;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    transition:
+        background-color var(--duration-fast) var(--ease-out),
+        color var(--duration-fast) var(--ease-out);
+}
+.half + .half {
+    border-top: 1px solid var(--border);
+}
+.half svg {
+    width: 18px;
+    height: 18px;
+}
+.half:hover:not(:disabled) {
+    background: var(--surface-hover);
+}
+.half:active:not(:disabled) svg {
+    transform: scale(0.9);
+}
+.half:disabled {
+    color: var(--text-faint);
+    cursor: default;
+}
+
+@media (pointer: coarse) {
+    .single {
+        width: 44px;
+        height: 44px;
+    }
+    .pill {
+        width: 44px;
+    }
+    .half {
+        height: 44px;
+    }
+}

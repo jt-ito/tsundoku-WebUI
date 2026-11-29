@@ -1,0 +1,97 @@
+/* a quiet column of letters at the right edge: no panel, the covers stay the loudest thing */
+.strip {
+    position: fixed;
+    right: calc(4px + env(safe-area-inset-right));
+    top: calc(var(--topbar-offset, 52px) + (100dvh - var(--topbar-offset, 52px)) / 2);
+    z-index: var(--z-sticky);
+    display: flex;
+    flex-direction: column;
+    width: 22px;
+    max-height: calc(100dvh - var(--topbar-offset, 52px) - 200px);
+    padding: 6px 0;
+    border-radius: var(--radius-full);
+    transform: translateY(-50%);
+    overflow: hidden;
+    touch-action: none; /* dragging along it must not scroll the page */
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: pointer;
+    transition: background-color var(--duration-normal) var(--ease-out);
+}
+@media (min-width: 900px) {
+    .strip {
+        right: calc(10px + env(safe-area-inset-right));
+    }
+}
+/* a soft track appears only when you reach for it */
+.strip:hover,
+.strip:focus-within,
+.dragging {
+    background: color-mix(in oklab, var(--surface-overlay) 80%, transparent);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 0 0 1px var(--border);
+}
+
+.letter {
+    /* a real height to start from; shrinks on short screens so all letters fit */
+    flex: 0 1 18px;
+    min-height: 0;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text-faint);
+    font: inherit;
+    font-size: 10.5px;
+    font-weight: var(--weight-semibold);
+    line-height: 1;
+    pointer-events: none; /* the strip reads the pointer; keeps a drag smooth across letters */
+    transition:
+        color var(--duration-fast) var(--ease-out),
+        transform var(--duration-fast) var(--ease-out);
+}
+.strip:hover .letter,
+.dragging .letter {
+    color: var(--text-muted);
+}
+.letterActive,
+.strip:hover .letterActive,
+.dragging .letterActive {
+    color: var(--accent-text);
+    transform: scale(1.25);
+}
+.letter:focus-visible {
+    outline: none;
+    color: var(--accent-text);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+/* the picked letter, large, just left of the strip at the finger's height */
+.bubble {
+    position: fixed;
+    top: var(--y);
+    right: calc(44px + env(safe-area-inset-right));
+    z-index: var(--z-overlay);
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: var(--radius-lg);
+    background: var(--surface-overlay);
+    box-shadow: var(--shadow-lg);
+    color: var(--text);
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    transform: translateY(-50%);
+    pointer-events: none;
+    animation: global(tsu-fade-in) var(--duration-fast) var(--ease-out);
+}
+@media (min-width: 900px) {
+    .bubble {
+        right: calc(50px + env(safe-area-inset-right));
+    }
+}
