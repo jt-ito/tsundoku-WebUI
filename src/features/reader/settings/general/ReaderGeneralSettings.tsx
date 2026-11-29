@@ -13,6 +13,7 @@ import { ReaderSettingProgressBarSize } from '@/features/reader/overlay/progress
 import { ReaderSettingProgressBarPosition } from '@/features/reader/overlay/progress-bar/settings/components/ReaderSettingProgressBarPosition.tsx';
 import type { IReaderSettings, ReaderSettingsTypeProps } from '@/features/reader/Reader.types.ts';
 import { ReaderSettingOverlayMode } from '@/features/reader/overlay/settings/ReaderSettingOverlayMode.tsx';
+import { ReaderSettingNavBarSide } from '@/features/reader/overlay/settings/ReaderSettingNavBarSide.tsx';
 import { CheckboxInput } from '@/base/components/inputs/CheckboxInput.tsx';
 import { ReaderSettingBackgroundColor } from '@/features/reader/settings/general/components/ReaderSettingBackgroundColor.tsx';
 import { ReaderSettingSafeAreaInset } from '@/features/reader/settings/general/components/ReaderSettingSafeAreaInset.tsx';
@@ -31,6 +32,10 @@ export const ReaderGeneralSettings = ({
             <ReaderSettingOverlayMode
                 overlayMode={settings.overlayMode}
                 setOverlayMode={(value) => updateSetting('overlayMode', value)}
+            />
+            <ReaderSettingNavBarSide
+                navBarSide={settings.navBarSide}
+                setNavBarSide={(value) => updateSetting('navBarSide', value)}
             />
             <ReaderSettingBackgroundColor
                 backgroundColor={settings.backgroundColor}

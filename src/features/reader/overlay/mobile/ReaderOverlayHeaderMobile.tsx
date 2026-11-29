@@ -92,7 +92,7 @@ const BaseReaderOverlayHeaderMobile = ({ isVisible, ref }: MobileHeaderProps & {
                 </Stack>
                 <ReaderLibraryButton />
                 <ReaderBookmarkButton id={chapterId} isBookmarked={isBookmarked} />
-                <IconButton {...bindTrigger(popupState)} color="inherit">
+                <IconButton {...bindTrigger(popupState)} color="inherit" aria-label={t`More`}>
                     <MoreVertIcon />
                 </IconButton>
                 <Menu {...bindMenu(popupState)}>

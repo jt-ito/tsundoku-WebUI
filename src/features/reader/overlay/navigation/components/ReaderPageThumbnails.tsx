@@ -19,13 +19,21 @@ import { getIndexOfPage } from '@/features/reader/overlay/progress-bar/ReaderPro
 import { ReaderControls } from '@/features/reader/services/ReaderControls.ts';
 import { useReaderPagesStore } from '@/features/reader/stores/ReaderStore.ts';
 
-const BaseReaderPageThumbnails = ({ open, onClose }: { open: boolean; onClose: () => void }) => {
+const BaseReaderPageThumbnails = ({
+    open,
+    onClose,
+    anchor = 'right',
+}: {
+    open: boolean;
+    onClose: () => void;
+    anchor?: 'left' | 'right';
+}) => {
     const { t } = useLingui();
     const { pages, currentPageIndex } = useReaderPagesStore('pages', 'currentPageIndex');
 
     return (
         <Drawer
-            anchor="right"
+            anchor={anchor}
             open={open}
             onClose={onClose}
             slotProps={{

@@ -19,6 +19,7 @@ import { ReaderNavBarDesktopReadingMode } from '@/features/reader/overlay/naviga
 import { ReaderNavBarDesktopOffsetDoubleSpread } from '@/features/reader/overlay/navigation/desktop/quick-settings/components/ReaderNavBarDesktopOffsetDoubleSpread.tsx';
 import { ReaderNavBarDesktopReadingDirection } from '@/features/reader/overlay/navigation/desktop/quick-settings/components/ReaderNavBarDesktopReadingDirection.tsx';
 import type { ReaderNavBarDesktopProps } from '@/features/reader/overlay/ReaderOverlay.types.ts';
+import { ReaderNavBarSide } from '@/features/reader/Reader.types.ts';
 import { ReaderService } from '@/features/reader/services/ReaderService.ts';
 import { ReaderNavBarDesktopAutoScroll } from '@/features/reader/auto-scroll/settings/quick-setting/ReaderNavBarDesktopAutoScroll.tsx';
 import { useReaderSettingsStore } from '@/features/reader/stores/ReaderStore.ts';
@@ -26,15 +27,23 @@ import { useReaderSettingsStore } from '@/features/reader/stores/ReaderStore.ts'
 const BaseReaderNavBarDesktopQuickSettings = ({ openSettings }: Pick<ReaderNavBarDesktopProps, 'openSettings'>) => {
     const { t } = useLingui();
     const [isThumbnailsOpen, setIsThumbnailsOpen] = useState(false);
-    const { readingMode, shouldOffsetDoubleSpreads, pageScaleMode, shouldStretchPage, readingDirection, autoScroll } =
-        useReaderSettingsStore(
-            'readingMode',
-            'shouldOffsetDoubleSpreads',
-            'pageScaleMode',
-            'shouldStretchPage',
-            'readingDirection',
-            'autoScroll',
-        );
+    const {
+        readingMode,
+        shouldOffsetDoubleSpreads,
+        pageScaleMode,
+        shouldStretchPage,
+        readingDirection,
+        autoScroll,
+        navBarSide,
+    } = useReaderSettingsStore(
+        'readingMode',
+        'shouldOffsetDoubleSpreads',
+        'pageScaleMode',
+        'shouldStretchPage',
+        'readingDirection',
+        'autoScroll',
+        'navBarSide',
+    );
 
     return (
         <Stack sx={{ gap: 1 }}>
@@ -79,7 +88,12 @@ const BaseReaderNavBarDesktopQuickSettings = ({ openSettings }: Pick<ReaderNavBa
                     {t`Settings`}
                 </Button>
             </Stack>
-            <ReaderPageThumbnails open={isThumbnailsOpen} onClose={() => setIsThumbnailsOpen(false)} />
+            <ReaderPageThumbnails
+                open={isThumbnailsOpen}
+                onClose={() => setIsThumbnailsOpen(false)}
+                // the other side than the settings panel
+                anchor={navBarSide === ReaderNavBarSide.RIGHT ? 'left' : 'right'}
+            />
         </Stack>
     );
 };

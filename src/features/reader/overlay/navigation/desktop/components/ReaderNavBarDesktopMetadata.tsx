@@ -29,7 +29,12 @@ export const ReaderNavBarDesktopMetadata = memo(
     }) => (
         <Stack>
             <CustomTooltip title={mangaTitle} placement="right">
-                <TypographyMaxLines lines={3} variant="h6" component="h1" sx={{ textAlign: 'center' }}>
+                <TypographyMaxLines
+                    lines={3}
+                    variant="h6"
+                    component="h1"
+                    sx={{ fontSize: 'var(--text-xl)', fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.2 }}
+                >
                     <Link
                         component={RouterLink}
                         to={AppRoutes.manga.path(mangaId)}
@@ -40,19 +45,18 @@ export const ReaderNavBarDesktopMetadata = memo(
                 </TypographyMaxLines>
             </CustomTooltip>
             <CustomTooltip title={chapterTitle} placement="right">
-                <TypographyMaxLines lines={4} variant="body1" component="h2" sx={{ textAlign: 'center' }}>
+                <TypographyMaxLines
+                    lines={4}
+                    variant="body1"
+                    component="h2"
+                    sx={{ mt: 0.5, color: 'var(--text-muted)', fontWeight: 500 }}
+                >
                     {chapterTitle}
                 </TypographyMaxLines>
             </CustomTooltip>
             {scanlator && (
                 <CustomTooltip title={scanlator} placement="right">
-                    <TypographyMaxLines
-                        lines={4}
-                        variant="body2"
-                        component="h3"
-                        color="textDisabled"
-                        sx={{ textAlign: 'center' }}
-                    >
+                    <TypographyMaxLines lines={4} variant="body2" component="h3" sx={{ color: 'var(--text-faint)' }}>
                         {scanlator}
                     </TypographyMaxLines>
                 </CustomTooltip>

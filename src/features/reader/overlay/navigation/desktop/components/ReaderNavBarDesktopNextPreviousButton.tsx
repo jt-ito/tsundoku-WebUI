@@ -22,7 +22,18 @@ export const ReaderNavBarDesktopNextPreviousButton = ({
     type: 'previous' | 'next';
 }) => (
     <CustomTooltip title={title} disabled={disabled}>
-        <CustomIconButton sx={{ flexBasis: '15%' }} variant="contained" disabled={disabled} {...customIconButtonProps}>
+        <CustomIconButton
+            sx={{
+                flexBasis: '15%',
+                borderRadius: 'var(--radius-md)',
+                borderColor: 'var(--border-strong)',
+                color: 'var(--text)',
+                '&:hover': { backgroundColor: 'var(--surface-hover)', borderColor: 'var(--border-strong)' },
+            }}
+            variant="outlined"
+            disabled={disabled}
+            {...customIconButtonProps}
+        >
             {type === 'previous' ? <KeyboardArrowLeftIcon /> : <KeyboardArrowRightIcon />}
         </CustomIconButton>
     </CustomTooltip>

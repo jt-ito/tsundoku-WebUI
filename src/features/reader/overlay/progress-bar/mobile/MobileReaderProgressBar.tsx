@@ -7,6 +7,7 @@
  */
 
 import IconButton from '@mui/material/IconButton';
+import { useLingui } from '@lingui/react/macro';
 import SkipPreviousIcon from '@mui/icons-material/SkipPrevious';
 import SkipNextIcon from '@mui/icons-material/SkipNext';
 import Stack from '@mui/material/Stack';
@@ -57,6 +58,7 @@ const BaseMobileReaderProgressBar = ({
     topOffset?: number;
     bottomOffset?: number;
 }) => {
+    const { t } = useLingui();
     const scrollbar = useReaderScrollbarStore((state) => state);
     const isVisible = useReaderOverlayStore('isVisible');
     const { currentPageIndex, pages } = useReaderPagesStore('currentPageIndex', 'pages');
@@ -250,6 +252,7 @@ const BaseMobileReaderProgressBar = ({
                     }}
                 >
                     <IconButton
+                        aria-label={t`Previous chapter`}
                         onClick={() =>
                             ReaderControls.openChapter('previous', {
                                 resumeMode: ReaderResumeMode.START,
@@ -329,6 +332,7 @@ const BaseMobileReaderProgressBar = ({
                         slots={progressBarCurrentPage}
                     />
                     <IconButton
+                        aria-label={t`Next chapter`}
                         onClick={() =>
                             ReaderControls.openChapter('next', {
                                 resumeMode: ReaderResumeMode.START,

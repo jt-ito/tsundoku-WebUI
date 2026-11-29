@@ -11,7 +11,7 @@ import Typography from '@mui/material/Typography';
 import Stack from '@mui/material/Stack';
 import Box from '@mui/material/Box';
 import { ReaderService } from '@/features/reader/services/ReaderService.ts';
-import { ProgressBarType, ReadingDirection } from '@/features/reader/Reader.types.ts';
+import { ProgressBarType, ReaderNavBarSide, ReadingDirection } from '@/features/reader/Reader.types.ts';
 import { getPage } from '@/features/reader/overlay/progress-bar/ReaderProgressBar.utils.tsx';
 import { useNavBarContext } from '@/features/navigation-bar/NavbarContext.tsx';
 import { reverseString } from '@/base/utils/Strings.ts';
@@ -31,14 +31,14 @@ const BaseReaderPageNumber = ({
     Pick<NavbarContextType, 'readerNavBarWidth'>) => {
     const scrollbar = useReaderScrollbarStore((state) => state);
     const { currentPageIndex, pages, totalPages } = useReaderPagesStore('currentPageIndex', 'pages', 'totalPages');
-    const { readingDirection, shouldShowPageNumber, progressBarType, progressBarSize } = useReaderSettingsStore(
-        (state) => ({
+    const { readingDirection, shouldShowPageNumber, progressBarType, progressBarSize, isNavBarRight } =
+        useReaderSettingsStore((state) => ({
+            isNavBarRight: state.navBarSide === ReaderNavBarSide.RIGHT,
             readingDirection: state.readingDirection.value,
             shouldShowPageNumber: state.shouldShowPageNumber,
             progressBarType: state.progressBarType,
             progressBarSize: state.progressBarSize,
-        }),
-    );
+        }));
     const progressBarSizeInset = isDesktop && progressBarType === ProgressBarType.STANDARD ? progressBarSize : 0;
     const safeAreaInset = useReaderSettingsStore((state) => state.safeAreaInset);
     const isMaximized = useReaderProgressBarStore('isMaximized');
@@ -63,12 +63,13 @@ const BaseReaderPageNumber = ({
         <Stack
             sx={{
                 position: 'fixed',
-                left: readerNavBarWidth,
-                right: 0,
+                left: isNavBarRight ? 0 : readerNavBarWidth,
+                right: isNavBarRight ? readerNavBarWidth : 0,
                 bottom: (theme) =>
                     `calc(${theme.spacing(1)} + ${progressBarSizeInset}px + max(${scrollbar.xSize}px, ${safeAreaInset.bottom ? 'env(safe-area-inset-bottom)' : '0px'}))`,
                 alignItems: 'center',
-                transition: (theme) => `left 0.${theme.transitions.duration.shortest}s`,
+                transition: (theme) =>
+                    `left 0.${theme.transitions.duration.shortest}s, right 0.${theme.transitions.duration.shortest}s`,
             }}
         >
             <Box

@@ -6,15 +6,18 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
-import { alpha } from '@mui/material/styles';
 import type { SxProps, Theme } from '@mui/material/styles';
 
-// tonal instead of a loud solid block: the theme's primary colour at low strength
+// a quiet secondary button: neutral surface, hairline border (the accent is kept for what is on)
 export const TONAL_BUTTON_SX: SxProps<Theme> = {
     flex: 1,
     justifyContent: 'start',
+    minHeight: 44,
     boxShadow: 'none',
-    color: 'primary.main',
-    backgroundColor: (theme) => alpha(theme.palette.primary.main, 0.14),
-    '&:hover': { backgroundColor: (theme) => alpha(theme.palette.primary.main, 0.22), boxShadow: 'none' },
+    color: 'var(--text)',
+    border: '1px solid var(--border)',
+    borderRadius: 'var(--radius-lg)',
+    backgroundColor: 'var(--surface-raised)',
+    '& .MuiButton-startIcon': { color: 'var(--text-muted)' },
+    '&:hover': { backgroundColor: 'var(--surface-hover)', borderColor: 'var(--border-strong)', boxShadow: 'none' },
 };

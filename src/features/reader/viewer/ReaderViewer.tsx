@@ -40,6 +40,7 @@ import {
 import { coerceIn, noOp } from '@/lib/HelperFunctions.ts';
 import { useNavBarContext } from '@/features/navigation-bar/NavbarContext.tsx';
 import type { NavbarContextType } from '@/features/navigation-bar/NavigationBar.types.ts';
+import { useReaderZoomAndSwipe } from '@/features/reader/viewer/hooks/useReaderZoomAndSwipe.ts';
 import { useReaderPreserveScrollPosition } from '@/features/reader/viewer/hooks/useReaderPreserveScrollPosition.ts';
 
 import type { ChapterIdInfo } from '@/features/chapter/Chapter.types.ts';
@@ -122,6 +123,7 @@ const BaseReaderViewer = ({
     const isContinuousVerticalReadingModeActive = isContinuousVerticalReadingMode(readingMode);
     const isContinuousReadingModeActive = isContinuousReadingMode(readingMode);
     const isDragging = useMouseDragScroll(scrollElementRef);
+    const isZoomed = useReaderZoomAndSwipe(scrollElementRef);
 
     useEffect(() => getReaderAutoScrollStore().setScrollRef(scrollElementRef.current), []);
 
@@ -273,8 +275,10 @@ const BaseReaderViewer = ({
                     }),
                 }),
             }}
-            onClick={(e) => !isDragging && ReaderControls.handleClick(scrollElementRef.current, e)}
+            onClick={(e) => !isDragging && !isZoomed() && ReaderControls.handleClick(scrollElementRef.current, e)}
             onScroll={() =>
+                // a zoomed view is scaled, the positions of the pages do not tell the current page then
+                !isZoomed() &&
                 ReaderControls.updateCurrentPageOnScroll(
                     imageRefs,
                     totalPages - 1,

@@ -11,6 +11,7 @@ import { useNavBarContext } from '@/features/navigation-bar/NavbarContext.tsx';
 import type { NavbarContextType } from '@/features/navigation-bar/NavigationBar.types.ts';
 import { withPropsFrom } from '@/base/hoc/withPropsFrom.tsx';
 import { useReaderSettingsStore } from '@/features/reader/stores/ReaderStore.ts';
+import { ReaderNavBarSide } from '@/features/reader/Reader.types.ts';
 
 const BaseReaderRGBAFilter = ({ readerNavBarWidth }: Pick<NavbarContextType, 'readerNavBarWidth'>) => {
     const {
@@ -18,6 +19,10 @@ const BaseReaderRGBAFilter = ({ readerNavBarWidth }: Pick<NavbarContextType, 're
         enabled,
     } = useReaderSettingsStore((state) => state.customFilter.rgba);
     const safeAreaInset = useReaderSettingsStore('safeAreaInset');
+    const isNavBarRight = useReaderSettingsStore('navBarSide') === ReaderNavBarSide.RIGHT;
+
+    const insetLeft = safeAreaInset.left ? 'env(safe-area-inset-left)' : '0px';
+    const insetRight = safeAreaInset.right ? 'env(safe-area-inset-right)' : '0px';
 
     if (!enabled) {
         return null;
@@ -28,8 +33,8 @@ const BaseReaderRGBAFilter = ({ readerNavBarWidth }: Pick<NavbarContextType, 're
             sx={{
                 position: 'fixed',
                 top: safeAreaInset.top ? 'env(safe-area-inset-top)' : 0,
-                left: `calc(${readerNavBarWidth}px - ${safeAreaInset.left ? 'env(safe-area-inset-left)' : '0px'})`,
-                right: safeAreaInset.right ? 'env(safe-area-inset-right)' : 0,
+                left: isNavBarRight ? insetLeft : `calc(${readerNavBarWidth}px - ${insetLeft})`,
+                right: isNavBarRight ? `calc(${readerNavBarWidth}px - ${insetRight})` : insetRight,
                 bottom: safeAreaInset.bottom ? 'env(safe-area-inset-bottom)' : 0,
                 pointerEvents: 'none',
                 background: `rgba(${red} ${green} ${blue} / ${alpha}%)`,

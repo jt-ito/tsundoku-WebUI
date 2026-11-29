@@ -10,12 +10,12 @@ import Stack from '@mui/material/Stack';
 import IconButton from '@mui/material/IconButton';
 import PushPinIcon from '@mui/icons-material/PushPin';
 import PushPinOutlinedIcon from '@mui/icons-material/PushPinOutlined';
-import Divider from '@mui/material/Divider';
 import { memo, useCallback, useLayoutEffect, useRef, useState } from 'react';
 import Drawer from '@mui/material/Drawer';
 import { useLingui } from '@lingui/react/macro';
 import { CustomTooltip } from '@/base/components/CustomTooltip.tsx';
 import type { ReaderNavBarDesktopProps } from '@/features/reader/overlay/ReaderOverlay.types.ts';
+import { ReaderNavBarSide } from '@/features/reader/Reader.types.ts';
 import { ReaderNavContainer } from '@/features/reader/overlay/navigation/desktop/components/ReaderNavContainer.tsx';
 import { ReaderNavBarDesktopMetadata } from '@/features/reader/overlay/navigation/desktop/components/ReaderNavBarDesktopMetadata.tsx';
 import { ReaderNavBarDesktopPageNavigation } from '@/features/reader/overlay/navigation/desktop/components/ReaderNavBarDesktopPageNavigation.tsx';
@@ -78,6 +78,7 @@ const BaseReaderNavBarDesktop = ({
         nextChapter: state.nextChapter,
     }));
     const isStaticNav = useReaderSettingsStore('isStaticNav');
+    const navBarSide = useReaderSettingsStore('navBarSide');
 
     const [navBarElement, setNavBarElement] = useState<HTMLDivElement | null>();
     useResizeObserver(
@@ -98,6 +99,7 @@ const BaseReaderNavBarDesktop = ({
 
     return (
         <Drawer
+            anchor={navBarSide === ReaderNavBarSide.RIGHT ? 'right' : 'left'}
             variant={isStaticNav ? 'permanent' : 'persistent'}
             open={isVisible || isStaticNav}
             transitionDuration={drawerTransitionDuration}
@@ -110,8 +112,8 @@ const BaseReaderNavBarDesktop = ({
                 },
             }}
         >
-            <ReaderNavContainer sx={{ backgroundColor: 'background.paper', pointerEvents: 'all' }}>
-                <Stack sx={{ p: 2, gap: 2, backgroundColor: 'action.hover', borderRadius: '0 0 16px 16px' }}>
+            <ReaderNavContainer sx={{ backgroundColor: 'var(--surface)', pointerEvents: 'all' }}>
+                <Stack sx={{ p: 2, pb: 2.5, gap: 1.5, borderBottom: '1px solid var(--border)' }}>
                     <Stack sx={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                         <ReaderExitButton />
                         <CustomTooltip title={t`Static navigation`}>
@@ -152,7 +154,6 @@ const BaseReaderNavBarDesktop = ({
                             previousChapter={previousChapter}
                         />
                     </Stack>
-                    <Divider />
                     <ReaderNavBarDesktopQuickSettings openSettings={openSettings} />
                 </Stack>
             </ReaderNavContainer>

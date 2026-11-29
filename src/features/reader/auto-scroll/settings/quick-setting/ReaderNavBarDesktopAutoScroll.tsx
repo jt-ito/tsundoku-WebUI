@@ -36,11 +36,22 @@ export const ReaderNavBarDesktopAutoScroll = ({
     return (
         <Stack sx={{ flexDirection: 'row', gap: 1 }}>
             <Button
-                sx={isActive ? { justifyContent: 'start', flexGrow: 1 } : { ...TONAL_BUTTON_SX, flexGrow: 1 }}
+                sx={{
+                    ...TONAL_BUTTON_SX,
+                    flexGrow: 1,
+                    // on: the accent, as everywhere else
+                    ...(isActive && {
+                        color: 'var(--accent-text)',
+                        backgroundColor: 'var(--accent-soft)',
+                        borderColor: 'var(--accent-border)',
+                        '& .MuiButton-startIcon': { color: 'var(--accent-text)' },
+                        '&:hover': { backgroundColor: 'var(--accent-soft-hover)', borderColor: 'var(--accent-border)' },
+                    }),
+                }}
                 size="large"
                 onClick={() => getReaderAutoScrollStore().toggleActive()}
-                color={isActive ? 'secondary' : 'primary'}
-                variant={isActive ? 'contained' : 'text'}
+                aria-pressed={isActive}
+                variant="text"
                 startIcon={isActive ? <PauseCircleFilledIcon /> : <PlayCircleFilledIcon />}
             >
                 {t`Auto scroll`}

@@ -59,6 +59,12 @@ export enum ReaderOverlayMode {
     MOBILE,
 }
 
+/** The side of the screen the settings panel of the reader opens on; the page thumbnails open on the other one. */
+export enum ReaderNavBarSide {
+    LEFT,
+    RIGHT,
+}
+
 export enum ReaderExitMode {
     PREVIOUS,
     MANGA,
@@ -159,6 +165,7 @@ export interface IReaderSettingsGlobal {
     progressBarPositionAutoVertical: TProgressBarPositionAutoVertical;
     shouldShowPageNumber: boolean;
     isStaticNav: boolean;
+    navBarSide: ReaderNavBarSide;
     backgroundColor: ReaderBackgroundColor;
     useAutoBackgroundColorContinuousMode: boolean;
     hotkeys: Record<ReaderHotkey, string[]>;

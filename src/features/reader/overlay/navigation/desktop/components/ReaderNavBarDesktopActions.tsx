@@ -88,7 +88,7 @@ export const ReaderNavBarDesktopActions = memo(() => {
     );
 
     return (
-        <Stack sx={{ flexDirection: 'row', justifyContent: 'center', gap: 1 }}>
+        <Stack sx={{ flexDirection: 'row', justifyContent: 'start', gap: 0.5, ml: -1, color: 'var(--text-muted)' }}>
             <ReaderLibraryButton />
             <ReaderBookmarkButton id={id} isBookmarked={isBookmarked} />
             <CustomTooltip title={t`Retry errored pages`} disabled={!haveSomePagesFailedToLoad}>
