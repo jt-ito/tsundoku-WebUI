@@ -1,5 +1,32 @@
-/* the search of AppbarSearch on phones: a floating pill near the top (tokens of src/ui/theme/tokens.css), the
-   suggestions drop down under it, the page stays visible behind a scrim */
+/* the search of AppbarSearch (tokens of src/ui/theme/tokens.css): a field in the top bar, or on phones a floating pill
+   near the top with the suggestions under it and the page visible behind a scrim */
+.bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: clamp(200px, 32vw, 420px);
+    height: 36px;
+    margin-right: var(--space-2);
+    padding: 0 var(--space-1) 0 var(--space-3);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface-raised);
+    color: var(--text);
+    transition:
+        border-color var(--duration-normal) var(--ease-out),
+        box-shadow var(--duration-normal) var(--ease-out);
+}
+.bar:focus-within {
+    border-color: var(--accent-border);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+/* a search that cannot be closed (global search) is a field on phones too, and shares the bar with the title */
+@media (max-width: 599px) {
+    .bar {
+        width: 52vw;
+        margin-right: 0;
+    }
+}
 .pill {
     position: fixed;
     z-index: var(--z-overlay);

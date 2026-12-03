@@ -8,13 +8,12 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import SearchIcon from '@mui/icons-material/Search';
-import HistoryIcon from '@mui/icons-material/History';
 import CloseIcon from '@mui/icons-material/Close';
 import IconButton from '@mui/material/IconButton';
 import Autocomplete from '@mui/material/Autocomplete';
 import Box from '@mui/material/Box';
 import Portal from '@mui/material/Portal';
-import { Search as SearchLucideIcon } from 'lucide-react';
+import { History as HistoryLucideIcon, Search as SearchLucideIcon } from 'lucide-react';
 import { useQueryParam, StringParam } from 'use-query-params';
 import { useLocation } from 'react-router-dom';
 import { alpha, useTheme } from '@mui/material/styles';
@@ -73,6 +72,12 @@ const POPUP_FIELD_SX = {
         { display: 'none' },
     // 16px: iOS zooms into smaller inputs
     '& .MuiInputBase-input': { fontSize: 'var(--text-lg)', color: 'var(--text)', py: 1.5 },
+};
+
+// the field in the top bar: the same, smaller (but not on phones, see above)
+const BAR_FIELD_SX = {
+    ...POPUP_FIELD_SX,
+    '& .MuiInputBase-input': { fontSize: { xs: 'var(--text-lg)', sm: 'var(--text-md)' }, color: 'var(--text)' },
 };
 
 /**
@@ -266,13 +271,13 @@ export const AppbarSearch: React.FunctionComponent<IProps> = (props) => {
             });
         }
 
-        // the popup floats over the page: the title stays
-        setHideTitle(isOpen && !isPopup);
+        // only on phones does the field need the room of the title
+        setHideTitle(isOpen && !isPopup && isMobileWidth);
         return () => {
             setHideTitle(false);
             setHideSuggestions(false);
         };
-    }, [isOpen]);
+    }, [isOpen, isMobileWidth]);
 
     const trigger = (
         <CustomTooltip title={query ? t`Search: ${query}` : t`Search`}>
@@ -304,7 +309,7 @@ export const AppbarSearch: React.FunctionComponent<IProps> = (props) => {
                 slotProps={{
                     paper: {
                         sx: {
-                            mt: isPopup ? 1 : 0.5,
+                            mt: 1,
                             borderRadius: isPopup ? 'var(--radius-lg)' : '10px',
                             overflow: 'hidden',
                             backgroundImage: 'none',
@@ -316,18 +321,18 @@ export const AppbarSearch: React.FunctionComponent<IProps> = (props) => {
                         placement: 'bottom-start',
                         // the field sits in the fixed app bar: an absolutely positioned popper would scroll away with the page
                         popperOptions: { strategy: 'fixed' },
-                        // in the popup the list is as wide as the pill and lines up with it
-                        ...(isPopup ? { anchorEl: pillElement } : {}),
-                        sx: isPopup
-                            ? {
-                                  width: pillElement ? `${pillElement.offsetWidth}px !important` : undefined,
-                                  zIndex: 1301,
-                              }
-                            : {
-                                  [theme.breakpoints.down('md')]: {
-                                      width: `calc(100vw - ${navBarWidth}px - ${scrollbarYSize}px) !important`,
-                                  },
-                              },
+                        // the list is as wide as the box around the field and lines up with it
+                        ...(pillElement ? { anchorEl: pillElement } : {}),
+                        sx: {
+                            width: pillElement ? `${pillElement.offsetWidth}px !important` : undefined,
+                            ...(isPopup
+                                ? { zIndex: 1301 }
+                                : {
+                                      [theme.breakpoints.down('md')]: {
+                                          width: `calc(100vw - ${navBarWidth}px - ${scrollbarYSize}px) !important`,
+                                      },
+                                  }),
+                        },
                     },
                 }}
                 options={showHistoryOptions ? historyOptions : suggestionOptions}
@@ -380,7 +385,11 @@ export const AppbarSearch: React.FunctionComponent<IProps> = (props) => {
                 )}
                 renderOption={({ key, ...optionProps }, option) => (
                     <Box key={key} component="li" sx={{ gap: 1 }} {...optionProps}>
-                        {option.isFromHistory ? <HistoryIcon /> : <SearchIcon />}
+                        {option.isFromHistory ? (
+                            <HistoryLucideIcon aria-hidden size={16} />
+                        ) : (
+                            <SearchLucideIcon aria-hidden size={16} />
+                        )}
                         <Box sx={{ flexGrow: 1 }}>
                             <CustomTooltip title={option.label} placement="right">
                                 <TypographyMaxLines sx={{ width: 'fit-content' }}>{option.label}</TypographyMaxLines>
@@ -434,26 +443,9 @@ export const AppbarSearch: React.FunctionComponent<IProps> = (props) => {
                             onCancel={cancelSearch}
                             onBlur={handleBlur}
                             inputRef={inputRef}
-                            sx={
-                                isPopup
-                                    ? POPUP_FIELD_SX
-                                    : theme.applyStyles('light', {
-                                          '& .MuiInput-underline:before': {
-                                              borderBottomColor: 'primary.contrastText', // Default color
-                                          },
-                                          '& .MuiInput-underline:hover:before': {
-                                              borderBottomColor: 'primary.contrastText', // Hover color
-                                          },
-                                          '& .MuiInput-underline:after': {
-                                              borderBottomColor: 'primary.dark', // Focused color
-                                          },
-                                      })
-                            }
-                            cancelButtonProps={{
-                                sx: isPopup
-                                    ? { color: 'var(--text-muted)' }
-                                    : theme.applyStyles('light', { color: 'primary.contrastText' }),
-                            }}
+                            placeholder={t`Search`}
+                            sx={isPopup ? POPUP_FIELD_SX : BAR_FIELD_SX}
+                            cancelButtonProps={{ sx: { color: 'var(--text-muted)' } }}
                         />
                     </Box>
                 )}
@@ -461,7 +453,12 @@ export const AppbarSearch: React.FunctionComponent<IProps> = (props) => {
         );
 
         if (!isPopup) {
-            return field;
+            return (
+                <div ref={setPillElement} className={popup.bar} role="search">
+                    <SearchLucideIcon aria-hidden className={popup.icon} />
+                    <div className={popup.field}>{field}</div>
+                </div>
+            );
         }
 
         return (

@@ -11,7 +11,7 @@ import TextField from '@mui/material/TextField';
 import type { IconButtonProps } from '@mui/material/IconButton';
 import IconButton from '@mui/material/IconButton';
 import InputAdornment from '@mui/material/InputAdornment';
-import CancelIcon from '@mui/icons-material/Cancel';
+import { X } from 'lucide-react';
 
 export const SearchTextField = ({
     onCancel,
@@ -30,8 +30,13 @@ export const SearchTextField = ({
                 // @ts-expect-error - "endAdornment" does not exist mimimi - fuck off
                 endAdornment: textFieldProps.slotProps?.input?.endAdornment ?? (
                     <InputAdornment position="end">
-                        <IconButton {...cancelButtonProps} onClick={() => onCancel()}>
-                            <CancelIcon />
+                        <IconButton
+                            size="small"
+                            aria-label="Clear search"
+                            {...cancelButtonProps}
+                            onClick={() => onCancel()}
+                        >
+                            <X aria-hidden size={16} />
                         </IconButton>
                     </InputAdornment>
                 ),
