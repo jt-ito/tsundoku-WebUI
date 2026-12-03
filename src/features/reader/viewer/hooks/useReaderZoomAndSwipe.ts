@@ -16,6 +16,8 @@ const MAX_SCALE = 5;
 const WHEEL_ZOOM_SPEED = 0.01;
 const SWIPE_MIN_DISTANCE = 50;
 const SWIPE_MAX_DURATION_MS = 600;
+/** how close (px) to an edge of the zoomed view counts as being at it */
+const EDGE_TOLERANCE = 2;
 
 type Point = { x: number; y: number };
 
@@ -28,7 +30,8 @@ const middle = (a: Touch, b: Touch): Point => ({ x: (a.clientX + b.clientX) / 2,
  * transform, so nothing in it changes; what a pan can not reach with the transform (the part past the edge of the
  * zoomed view) is scrolled in the element itself.
  *
- * It also turns the page on a swipe in the paged reading modes.
+ * It also turns the page on a swipe in the paged reading modes. While zoomed in, only a swipe that starts with the
+ * view already at that edge and pushes further past it turns the page (and ends the zoom); any other drag just pans.
  *
  * Returns a function that tells whether the view is zoomed: the tap zones and the page tracking by scroll position do
  * not work with a scaled element and stay off while it is.
@@ -140,10 +143,25 @@ export const useReaderZoomAndSwipe = (ref: MutableRefObject<HTMLElement | null>)
             mouseStart = null;
         };
 
-        // touch: pinch to zoom, one finger moves the view while zoomed, and a swipe turns the page when not zoomed
+        // whether neither the zoom nor the scrolling of the element can move the view further to the left / right
+        const getEdges = () => {
+            if (scale === 1) {
+                return { isAtLeft: true, isAtRight: true };
+            }
+            const max = element.scrollWidth - element.clientWidth;
+            // right to left content counts its scroll position down from 0
+            const isRtl = getComputedStyle(element).direction === 'rtl';
+            const scrolled = isRtl ? max + element.scrollLeft : element.scrollLeft;
+            return {
+                isAtLeft: tx >= -EDGE_TOLERANCE && scrolled <= EDGE_TOLERANCE,
+                isAtRight: tx <= element.offsetWidth * (1 - scale) + EDGE_TOLERANCE && scrolled >= max - EDGE_TOLERANCE,
+            };
+        };
+
+        // touch: pinch to zoom, one finger moves the view while zoomed, and a swipe turns the page (see above)
         let pinch: { distance: number; middle: Point } | null = null;
         let lastTouch: Point | null = null;
-        let swipeStart: (Point & { time: number }) | null = null;
+        let swipeStart: (Point & { time: number } & ReturnType<typeof getEdges>) | null = null;
         let isMultiTouch = false;
 
         const onTouchStart = (e: TouchEvent) => {
@@ -156,7 +174,7 @@ export const useReaderZoomAndSwipe = (ref: MutableRefObject<HTMLElement | null>)
             isMultiTouch = false;
             const [touch] = e.touches;
             lastTouch = { x: touch.clientX, y: touch.clientY };
-            swipeStart = scale === 1 ? { ...lastTouch, time: Date.now() } : null;
+            swipeStart = { ...lastTouch, ...getEdges(), time: Date.now() };
         };
 
         const onTouchMove = (e: TouchEvent) => {
@@ -202,7 +220,7 @@ export const useReaderZoomAndSwipe = (ref: MutableRefObject<HTMLElement | null>)
             lastTouch = null;
             const wasMultiTouch = isMultiTouch;
             isMultiTouch = false;
-            if (!start || wasMultiTouch || scale > 1 || !e.changedTouches.length) {
+            if (!start || wasMultiTouch || !e.changedTouches.length) {
                 return;
             }
 
@@ -217,7 +235,8 @@ export const useReaderZoomAndSwipe = (ref: MutableRefObject<HTMLElement | null>)
                 Math.abs(dx) >= SWIPE_MIN_DISTANCE &&
                 Math.abs(dx) > Math.abs(dy) * 1.5 &&
                 Date.now() - start.time <= SWIPE_MAX_DURATION_MS;
-            if (isSwipe) {
+            if (isSwipe && (dx > 0 ? start.isAtLeft : start.isAtRight)) {
+                reset();
                 // the page that lies in the direction the finger came from; the reading direction is applied by `openPage`
                 ReaderControls.openPage(dx > 0 ? 'previous' : 'next');
             }
