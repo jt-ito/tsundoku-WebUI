@@ -40,7 +40,8 @@ export const CoverImage = ({
     const ref = useRef<HTMLDivElement>(null);
     const [isNear, setIsNear] = useState(false);
     const [state, setState] = useState<State>('idle');
-    const [url, setUrl] = useState<string>();
+    // which cover the shown picture is of: a new src (refetched thumbnail) is loaded while the old picture stays
+    const [image, setImage] = useState<{ src: string; url: string }>();
     const [retryKey, setRetryKey] = useState(0);
 
     useEffect(() => {
@@ -56,7 +57,7 @@ export const CoverImage = ({
     }, []);
 
     useEffect(() => {
-        if (!isNear || !src || (state === 'loaded' && url)) {
+        if (!isNear || !src || image?.src === src) {
             return () => {};
         }
         let isCancelled = false;
@@ -74,7 +75,7 @@ export const CoverImage = ({
                     }
                     const objectUrl = await request.response;
                     if (!isCancelled) {
-                        setUrl(objectUrl);
+                        setImage({ src, url: objectUrl });
                         setState('loaded');
                     }
                 })
@@ -88,12 +89,6 @@ export const CoverImage = ({
         };
     }, [isNear, src, retryKey]);
 
-    // a new cover (refetched thumbnail) starts over
-    useEffect(() => {
-        setUrl(undefined);
-        setState('idle');
-    }, [src]);
-
     return (
         <div
             ref={ref}
@@ -101,7 +96,7 @@ export const CoverImage = ({
             data-state={state}
             style={aspect ? { aspectRatio: aspect } : undefined}
         >
-            {url && <img src={url} alt={alt} className={s.img} draggable={false} />}
+            {image && <img src={image.url} alt={alt} className={s.img} draggable={false} />}
             {state === 'error' && (
                 <button
                     type="button"
