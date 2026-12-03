@@ -457,18 +457,31 @@ const ChapterSection = ({ manga, continueChapterId }: { manga: Manga; continueCh
                 </div>
                 <div className={s.chapterTools}>
                     {visible.length > 30 && (
-                        <label className={s.jump}>
-                            <Search aria-hidden />
+                        // a form, so the keyboard's own go / check key submits it (phone keyboards do not send an Enter
+                        // key event for a number field), and the magnifier is the button for everyone else
+                        <form
+                            className={s.jump}
+                            onSubmit={(event) => {
+                                event.preventDefault();
+                                jumpToChapter();
+                                // closes the keyboard, which would cover the list it scrolled
+                                (event.currentTarget.elements.namedItem('chapter') as HTMLInputElement | null)?.blur();
+                            }}
+                        >
                             <input
+                                name="chapter"
                                 type="number"
                                 inputMode="decimal"
+                                enterKeyHint="go"
                                 placeholder={t`Go to`}
                                 aria-label={t`Go to chapter number`}
                                 value={jumpTo}
                                 onChange={(e) => setJumpTo(e.target.value)}
-                                onKeyDown={(e) => e.key === 'Enter' && jumpToChapter()}
                             />
-                        </label>
+                            <button type="submit" className={s.jumpButton} aria-label={t`Go to this chapter`}>
+                                <Search aria-hidden />
+                            </button>
+                        </form>
                     )}
                     <IconButton
                         label={options.reverse ? t`Oldest first` : t`Newest first`}

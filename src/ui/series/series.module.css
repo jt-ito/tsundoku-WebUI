@@ -344,7 +344,30 @@
 .jump svg {
     width: 14px;
     height: 14px;
-    color: var(--text-faint);
+}
+/* the magnifier is the button that goes to the chapter */
+.jumpButton {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    margin-right: -6px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+.jumpButton:hover {
+    color: var(--text);
+    background: var(--surface-hover);
+}
+.jumpButton:active {
+    transform: scale(0.94);
+}
+.jumpButton:focus-visible {
+    outline: 2px solid var(--accent);
 }
 .jump input {
     width: 56px;

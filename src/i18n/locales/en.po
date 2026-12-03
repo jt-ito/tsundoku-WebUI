@@ -2856,6 +2856,10 @@ msgstr "Go to #"
 msgid "Go to chapter number"
 msgstr "Go to chapter number"
 
+#: src/ui/series/SeriesScreen.tsx
+msgid "Go to this chapter"
+msgstr "Go to this chapter"
+
 #: src/features/theme/Themes.ts
 msgid "Graphite"
 msgstr "Graphite"
