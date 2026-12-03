@@ -244,6 +244,8 @@ import type {
     ValidateBackupQuery,
     ValidateBackupQueryVariables,
     DataChangedSubscription,
+    LibraryShareSubscription,
+    LibraryShareSubscriptionVariables,
     DataChangedSubscriptionVariables,
     ExtensionsChangedSubscription,
     ExtensionsChangedSubscriptionVariables,
@@ -372,6 +374,7 @@ import {
     UPDATE_CHALLENGE_SOLVER,
 } from '@/lib/graphql/challenge-solver/ChallengeSolverMutation.ts';
 import { WEBUI_UPDATE_SUBSCRIPTION } from '@/lib/graphql/server/ServerInfoSubscription.ts';
+import { LIBRARY_SHARE_SUBSCRIPTION } from '@/lib/graphql/libraryShare/LibraryShareSubscription.ts';
 import { DATA_CHANGED_SUBSCRIPTION } from '@/lib/graphql/server/DataChangedSubscription.ts';
 import { EXTENSIONS_CHANGED_SUBSCRIPTION } from '@/lib/graphql/extension/ExtensionSubscription.ts';
 import { GET_DOWNLOAD_STATUS } from '@/lib/graphql/download/DownloaderQuery.ts';
@@ -4161,6 +4164,34 @@ export class RequestManager {
                 },
             },
         );
+    }
+
+    /** The server tells this account when something happened to one of its library shares. */
+    public useLibraryShareSubscription(
+        options?: SubscriptionHookOptions<LibraryShareSubscription, LibraryShareSubscriptionVariables>,
+    ): useSubscription.Result<LibraryShareSubscription> {
+        return this.doRequest<LibraryShareSubscription, LibraryShareSubscriptionVariables>(
+            GQLMethod.USE_SUBSCRIPTION,
+            LIBRARY_SHARE_SUBSCRIPTION,
+            undefined,
+            options,
+        );
+    }
+
+    /** Asks for the shares again, whether or not something is showing them right now. */
+    public refreshLibraryShares(): Promise<GetLibrarySharesQuery | undefined> {
+        return this.graphQLClient.client
+            .query<GetLibrarySharesQuery, GetLibrarySharesQueryVariables>({
+                query: GET_LIBRARY_SHARES,
+                variables: {},
+                fetchPolicy: 'network-only',
+            })
+            .then((result) => result.data);
+    }
+
+    /** Forgets the cached library, so it is fetched again where it is shown next. */
+    public evictCachedLibrary(): void {
+        evictLibraryData(this.graphQLClient.client.cache);
     }
 
     public useWebUIUpdateSubscription(

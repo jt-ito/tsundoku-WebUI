@@ -12,6 +12,7 @@ import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { AppRoutes } from '@/base/AppRoute.constants.ts';
 import { requestManager } from '@/lib/requests/RequestManager.ts';
+import { useWaitingShareCount } from '@/features/library/hooks/useWaitingShareCount.ts';
 import { useExtensionUpdateCount } from '@/features/browse/extensions/hooks/useExtensionUpdateCount.ts';
 
 export const HOME_PATH = '/home';
@@ -55,8 +56,19 @@ export const SHELL_NAV_ITEMS: ShellNavItem[] = [
     },
 ];
 
-export const SETTINGS_ITEM = { path: AppRoutes.settings.path, title: msg`Settings`, Icon: Settings };
-export const MORE_ITEM = { path: AppRoutes.more.path, title: msg`More`, Icon: MoreHorizontal };
+// library shares waiting for an answer are under Settings, which phones reach through More
+export const SETTINGS_ITEM = {
+    path: AppRoutes.settings.path,
+    title: msg`Settings`,
+    Icon: Settings,
+    useBadge: useWaitingShareCount,
+};
+export const MORE_ITEM = {
+    path: AppRoutes.more.path,
+    title: msg`More`,
+    Icon: MoreHorizontal,
+    useBadge: useWaitingShareCount,
+};
 
 /** settings pages, for the command palette */
 export const SETTINGS_PAGES: { path: string; title: MessageDescriptor }[] = [

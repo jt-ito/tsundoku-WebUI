@@ -121,6 +121,36 @@ export type CategoryUpdateTypeFieldPolicy = {
     category?: FieldPolicy<any> | FieldReadFunction<any>;
     status?: FieldPolicy<any> | FieldReadFunction<any>;
 };
+export type ChallengeSolverPayloadKeySpecifier = ('clientMutationId' | 'status' | ChallengeSolverPayloadKeySpecifier)[];
+export type ChallengeSolverPayloadFieldPolicy = {
+    clientMutationId?: FieldPolicy<any> | FieldReadFunction<any>;
+    status?: FieldPolicy<any> | FieldReadFunction<any>;
+};
+export type ChallengeSolverStatusTypeKeySpecifier = (
+    | 'installedVersion'
+    | 'isManaged'
+    | 'isUpdateAvailable'
+    | 'isWorking'
+    | 'latestVersion'
+    | 'message'
+    | 'phase'
+    | 'progress'
+    | 'solver'
+    | 'updateCheckFailed'
+    | ChallengeSolverStatusTypeKeySpecifier
+)[];
+export type ChallengeSolverStatusTypeFieldPolicy = {
+    installedVersion?: FieldPolicy<any> | FieldReadFunction<any>;
+    isManaged?: FieldPolicy<any> | FieldReadFunction<any>;
+    isUpdateAvailable?: FieldPolicy<any> | FieldReadFunction<any>;
+    isWorking?: FieldPolicy<any> | FieldReadFunction<any>;
+    latestVersion?: FieldPolicy<any> | FieldReadFunction<any>;
+    message?: FieldPolicy<any> | FieldReadFunction<any>;
+    phase?: FieldPolicy<any> | FieldReadFunction<any>;
+    progress?: FieldPolicy<any> | FieldReadFunction<any>;
+    solver?: FieldPolicy<any> | FieldReadFunction<any>;
+    updateCheckFailed?: FieldPolicy<any> | FieldReadFunction<any>;
+};
 export type ChapterEdgeKeySpecifier = ('cursor' | 'node' | ChapterEdgeKeySpecifier)[];
 export type ChapterEdgeFieldPolicy = {
     cursor?: FieldPolicy<any> | FieldReadFunction<any>;
@@ -770,6 +800,23 @@ export type LibraryShareChangePayloadFieldPolicy = {
     clientMutationId?: FieldPolicy<any> | FieldReadFunction<any>;
     share?: FieldPolicy<any> | FieldReadFunction<any>;
 };
+export type LibraryShareEventTypeKeySpecifier = (
+    | 'addedMangas'
+    | 'kind'
+    | 'own'
+    | 'removedMangas'
+    | 'shareId'
+    | 'username'
+    | LibraryShareEventTypeKeySpecifier
+)[];
+export type LibraryShareEventTypeFieldPolicy = {
+    addedMangas?: FieldPolicy<any> | FieldReadFunction<any>;
+    kind?: FieldPolicy<any> | FieldReadFunction<any>;
+    own?: FieldPolicy<any> | FieldReadFunction<any>;
+    removedMangas?: FieldPolicy<any> | FieldReadFunction<any>;
+    shareId?: FieldPolicy<any> | FieldReadFunction<any>;
+    username?: FieldPolicy<any> | FieldReadFunction<any>;
+};
 export type LibraryShareTypeKeySpecifier = (
     | 'autoSync'
     | 'categoryNames'
@@ -1047,6 +1094,7 @@ export type MutationKeySpecifier = (
     | 'bindTrackRecord'
     | 'cancelLibraryShare'
     | 'cancelLibraryShareEdit'
+    | 'checkChallengeSolverUpdate'
     | 'clearCachedImages'
     | 'clearCookiesAndCache'
     | 'clearDownloader'
@@ -1125,6 +1173,7 @@ export type MutationKeySpecifier = (
     | 'updateCategory'
     | 'updateCategoryManga'
     | 'updateCategoryOrder'
+    | 'updateChallengeSolver'
     | 'updateChapter'
     | 'updateChapters'
     | 'updateExtension'
@@ -1148,6 +1197,7 @@ export type MutationFieldPolicy = {
     bindTrackRecord?: FieldPolicy<any> | FieldReadFunction<any>;
     cancelLibraryShare?: FieldPolicy<any> | FieldReadFunction<any>;
     cancelLibraryShareEdit?: FieldPolicy<any> | FieldReadFunction<any>;
+    checkChallengeSolverUpdate?: FieldPolicy<any> | FieldReadFunction<any>;
     clearCachedImages?: FieldPolicy<any> | FieldReadFunction<any>;
     clearCookiesAndCache?: FieldPolicy<any> | FieldReadFunction<any>;
     clearDownloader?: FieldPolicy<any> | FieldReadFunction<any>;
@@ -1226,6 +1276,7 @@ export type MutationFieldPolicy = {
     updateCategory?: FieldPolicy<any> | FieldReadFunction<any>;
     updateCategoryManga?: FieldPolicy<any> | FieldReadFunction<any>;
     updateCategoryOrder?: FieldPolicy<any> | FieldReadFunction<any>;
+    updateChallengeSolver?: FieldPolicy<any> | FieldReadFunction<any>;
     updateChapter?: FieldPolicy<any> | FieldReadFunction<any>;
     updateChapters?: FieldPolicy<any> | FieldReadFunction<any>;
     updateExtension?: FieldPolicy<any> | FieldReadFunction<any>;
@@ -1291,6 +1342,11 @@ export type PartialSettingsTypeKeySpecifier = (
     | 'basicAuthEnabled'
     | 'basicAuthPassword'
     | 'basicAuthUsername'
+    | 'byparrUrl'
+    | 'challengeSolver'
+    | 'challengeSolverAutoUpdate'
+    | 'challengeSolverManaged'
+    | 'challengeSolverPort'
     | 'databasePassword'
     | 'databaseType'
     | 'databaseUrl'
@@ -1306,11 +1362,6 @@ export type PartialSettingsTypeKeySpecifier = (
     | 'excludeUnreadChapters'
     | 'extensionRepos'
     | 'flareSolverrAsResponseFallback'
-    | 'challengeSolver'
-    | 'byparrUrl'
-    | 'challengeSolverAutoUpdate'
-    | 'challengeSolverManaged'
-    | 'challengeSolverPort'
     | 'flareSolverrEnabled'
     | 'flareSolverrSessionName'
     | 'flareSolverrSessionTtl'
@@ -1398,6 +1449,11 @@ export type PartialSettingsTypeFieldPolicy = {
     basicAuthEnabled?: FieldPolicy<any> | FieldReadFunction<any>;
     basicAuthPassword?: FieldPolicy<any> | FieldReadFunction<any>;
     basicAuthUsername?: FieldPolicy<any> | FieldReadFunction<any>;
+    byparrUrl?: FieldPolicy<any> | FieldReadFunction<any>;
+    challengeSolver?: FieldPolicy<any> | FieldReadFunction<any>;
+    challengeSolverAutoUpdate?: FieldPolicy<any> | FieldReadFunction<any>;
+    challengeSolverManaged?: FieldPolicy<any> | FieldReadFunction<any>;
+    challengeSolverPort?: FieldPolicy<any> | FieldReadFunction<any>;
     databasePassword?: FieldPolicy<any> | FieldReadFunction<any>;
     databaseType?: FieldPolicy<any> | FieldReadFunction<any>;
     databaseUrl?: FieldPolicy<any> | FieldReadFunction<any>;
@@ -1413,11 +1469,6 @@ export type PartialSettingsTypeFieldPolicy = {
     excludeUnreadChapters?: FieldPolicy<any> | FieldReadFunction<any>;
     extensionRepos?: FieldPolicy<any> | FieldReadFunction<any>;
     flareSolverrAsResponseFallback?: FieldPolicy<any> | FieldReadFunction<any>;
-    challengeSolver?: FieldPolicy<any> | FieldReadFunction<any>;
-    byparrUrl?: FieldPolicy<any> | FieldReadFunction<any>;
-    challengeSolverAutoUpdate?: FieldPolicy<any> | FieldReadFunction<any>;
-    challengeSolverManaged?: FieldPolicy<any> | FieldReadFunction<any>;
-    challengeSolverPort?: FieldPolicy<any> | FieldReadFunction<any>;
     flareSolverrEnabled?: FieldPolicy<any> | FieldReadFunction<any>;
     flareSolverrSessionName?: FieldPolicy<any> | FieldReadFunction<any>;
     flareSolverrSessionTtl?: FieldPolicy<any> | FieldReadFunction<any>;
@@ -1515,6 +1566,7 @@ export type QueryKeySpecifier = (
     | 'aboutWebUI'
     | 'categories'
     | 'category'
+    | 'challengeSolverStatus'
     | 'chapter'
     | 'chapters'
     | 'checkForServerUpdates'
@@ -1555,6 +1607,7 @@ export type QueryFieldPolicy = {
     aboutWebUI?: FieldPolicy<any> | FieldReadFunction<any>;
     categories?: FieldPolicy<any> | FieldReadFunction<any>;
     category?: FieldPolicy<any> | FieldReadFunction<any>;
+    challengeSolverStatus?: FieldPolicy<any> | FieldReadFunction<any>;
     chapter?: FieldPolicy<any> | FieldReadFunction<any>;
     chapters?: FieldPolicy<any> | FieldReadFunction<any>;
     checkForServerUpdates?: FieldPolicy<any> | FieldReadFunction<any>;
@@ -1757,6 +1810,11 @@ export type SettingsKeySpecifier = (
     | 'basicAuthEnabled'
     | 'basicAuthPassword'
     | 'basicAuthUsername'
+    | 'byparrUrl'
+    | 'challengeSolver'
+    | 'challengeSolverAutoUpdate'
+    | 'challengeSolverManaged'
+    | 'challengeSolverPort'
     | 'databasePassword'
     | 'databaseType'
     | 'databaseUrl'
@@ -1772,11 +1830,6 @@ export type SettingsKeySpecifier = (
     | 'excludeUnreadChapters'
     | 'extensionRepos'
     | 'flareSolverrAsResponseFallback'
-    | 'challengeSolver'
-    | 'byparrUrl'
-    | 'challengeSolverAutoUpdate'
-    | 'challengeSolverManaged'
-    | 'challengeSolverPort'
     | 'flareSolverrEnabled'
     | 'flareSolverrSessionName'
     | 'flareSolverrSessionTtl'
@@ -1864,6 +1917,11 @@ export type SettingsFieldPolicy = {
     basicAuthEnabled?: FieldPolicy<any> | FieldReadFunction<any>;
     basicAuthPassword?: FieldPolicy<any> | FieldReadFunction<any>;
     basicAuthUsername?: FieldPolicy<any> | FieldReadFunction<any>;
+    byparrUrl?: FieldPolicy<any> | FieldReadFunction<any>;
+    challengeSolver?: FieldPolicy<any> | FieldReadFunction<any>;
+    challengeSolverAutoUpdate?: FieldPolicy<any> | FieldReadFunction<any>;
+    challengeSolverManaged?: FieldPolicy<any> | FieldReadFunction<any>;
+    challengeSolverPort?: FieldPolicy<any> | FieldReadFunction<any>;
     databasePassword?: FieldPolicy<any> | FieldReadFunction<any>;
     databaseType?: FieldPolicy<any> | FieldReadFunction<any>;
     databaseUrl?: FieldPolicy<any> | FieldReadFunction<any>;
@@ -1879,11 +1937,6 @@ export type SettingsFieldPolicy = {
     excludeUnreadChapters?: FieldPolicy<any> | FieldReadFunction<any>;
     extensionRepos?: FieldPolicy<any> | FieldReadFunction<any>;
     flareSolverrAsResponseFallback?: FieldPolicy<any> | FieldReadFunction<any>;
-    challengeSolver?: FieldPolicy<any> | FieldReadFunction<any>;
-    byparrUrl?: FieldPolicy<any> | FieldReadFunction<any>;
-    challengeSolverAutoUpdate?: FieldPolicy<any> | FieldReadFunction<any>;
-    challengeSolverManaged?: FieldPolicy<any> | FieldReadFunction<any>;
-    challengeSolverPort?: FieldPolicy<any> | FieldReadFunction<any>;
     flareSolverrEnabled?: FieldPolicy<any> | FieldReadFunction<any>;
     flareSolverrSessionName?: FieldPolicy<any> | FieldReadFunction<any>;
     flareSolverrSessionTtl?: FieldPolicy<any> | FieldReadFunction<any>;
@@ -2022,6 +2075,11 @@ export type SettingsTypeKeySpecifier = (
     | 'basicAuthEnabled'
     | 'basicAuthPassword'
     | 'basicAuthUsername'
+    | 'byparrUrl'
+    | 'challengeSolver'
+    | 'challengeSolverAutoUpdate'
+    | 'challengeSolverManaged'
+    | 'challengeSolverPort'
     | 'databasePassword'
     | 'databaseType'
     | 'databaseUrl'
@@ -2037,11 +2095,6 @@ export type SettingsTypeKeySpecifier = (
     | 'excludeUnreadChapters'
     | 'extensionRepos'
     | 'flareSolverrAsResponseFallback'
-    | 'challengeSolver'
-    | 'byparrUrl'
-    | 'challengeSolverAutoUpdate'
-    | 'challengeSolverManaged'
-    | 'challengeSolverPort'
     | 'flareSolverrEnabled'
     | 'flareSolverrSessionName'
     | 'flareSolverrSessionTtl'
@@ -2129,6 +2182,11 @@ export type SettingsTypeFieldPolicy = {
     basicAuthEnabled?: FieldPolicy<any> | FieldReadFunction<any>;
     basicAuthPassword?: FieldPolicy<any> | FieldReadFunction<any>;
     basicAuthUsername?: FieldPolicy<any> | FieldReadFunction<any>;
+    byparrUrl?: FieldPolicy<any> | FieldReadFunction<any>;
+    challengeSolver?: FieldPolicy<any> | FieldReadFunction<any>;
+    challengeSolverAutoUpdate?: FieldPolicy<any> | FieldReadFunction<any>;
+    challengeSolverManaged?: FieldPolicy<any> | FieldReadFunction<any>;
+    challengeSolverPort?: FieldPolicy<any> | FieldReadFunction<any>;
     databasePassword?: FieldPolicy<any> | FieldReadFunction<any>;
     databaseType?: FieldPolicy<any> | FieldReadFunction<any>;
     databaseUrl?: FieldPolicy<any> | FieldReadFunction<any>;
@@ -2144,11 +2202,6 @@ export type SettingsTypeFieldPolicy = {
     excludeUnreadChapters?: FieldPolicy<any> | FieldReadFunction<any>;
     extensionRepos?: FieldPolicy<any> | FieldReadFunction<any>;
     flareSolverrAsResponseFallback?: FieldPolicy<any> | FieldReadFunction<any>;
-    challengeSolver?: FieldPolicy<any> | FieldReadFunction<any>;
-    byparrUrl?: FieldPolicy<any> | FieldReadFunction<any>;
-    challengeSolverAutoUpdate?: FieldPolicy<any> | FieldReadFunction<any>;
-    challengeSolverManaged?: FieldPolicy<any> | FieldReadFunction<any>;
-    challengeSolverPort?: FieldPolicy<any> | FieldReadFunction<any>;
     flareSolverrEnabled?: FieldPolicy<any> | FieldReadFunction<any>;
     flareSolverrSessionName?: FieldPolicy<any> | FieldReadFunction<any>;
     flareSolverrSessionTtl?: FieldPolicy<any> | FieldReadFunction<any>;
@@ -2307,6 +2360,7 @@ export type SubscriptionKeySpecifier = (
     | 'downloadChanged'
     | 'downloadStatusChanged'
     | 'extensionsChanged'
+    | 'libraryShareChanged'
     | 'libraryUpdateStatusChanged'
     | 'syncStatusChanged'
     | 'updateStatusChanged'
@@ -2318,6 +2372,7 @@ export type SubscriptionFieldPolicy = {
     downloadChanged?: FieldPolicy<any> | FieldReadFunction<any>;
     downloadStatusChanged?: FieldPolicy<any> | FieldReadFunction<any>;
     extensionsChanged?: FieldPolicy<any> | FieldReadFunction<any>;
+    libraryShareChanged?: FieldPolicy<any> | FieldReadFunction<any>;
     libraryUpdateStatusChanged?: FieldPolicy<any> | FieldReadFunction<any>;
     syncStatusChanged?: FieldPolicy<any> | FieldReadFunction<any>;
     updateStatusChanged?: FieldPolicy<any> | FieldReadFunction<any>;
@@ -2840,6 +2895,17 @@ export type StrictTypedTypePolicies = {
         keyFields?: false | CategoryUpdateTypeKeySpecifier | (() => undefined | CategoryUpdateTypeKeySpecifier);
         fields?: CategoryUpdateTypeFieldPolicy;
     };
+    ChallengeSolverPayload?: Omit<TypePolicy, 'fields' | 'keyFields'> & {
+        keyFields?: false | ChallengeSolverPayloadKeySpecifier | (() => undefined | ChallengeSolverPayloadKeySpecifier);
+        fields?: ChallengeSolverPayloadFieldPolicy;
+    };
+    ChallengeSolverStatusType?: Omit<TypePolicy, 'fields' | 'keyFields'> & {
+        keyFields?:
+            | false
+            | ChallengeSolverStatusTypeKeySpecifier
+            | (() => undefined | ChallengeSolverStatusTypeKeySpecifier);
+        fields?: ChallengeSolverStatusTypeFieldPolicy;
+    };
     ChapterEdge?: Omit<TypePolicy, 'fields' | 'keyFields'> & {
         keyFields?: false | ChapterEdgeKeySpecifier | (() => undefined | ChapterEdgeKeySpecifier);
         fields?: ChapterEdgeFieldPolicy;
@@ -3159,6 +3225,10 @@ export type StrictTypedTypePolicies = {
             | LibraryShareChangePayloadKeySpecifier
             | (() => undefined | LibraryShareChangePayloadKeySpecifier);
         fields?: LibraryShareChangePayloadFieldPolicy;
+    };
+    LibraryShareEventType?: Omit<TypePolicy, 'fields' | 'keyFields'> & {
+        keyFields?: false | LibraryShareEventTypeKeySpecifier | (() => undefined | LibraryShareEventTypeKeySpecifier);
+        fields?: LibraryShareEventTypeFieldPolicy;
     };
     LibraryShareType?: Omit<TypePolicy, 'fields' | 'keyFields'> & {
         keyFields?: false | LibraryShareTypeKeySpecifier | (() => undefined | LibraryShareTypeKeySpecifier);

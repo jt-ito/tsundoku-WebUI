@@ -48,6 +48,7 @@ import { OfflineBanner } from '@/features/offline/components/OfflineBanner.tsx';
 import { OfflineProgressSync } from '@/features/offline/OfflineProgressSync.ts';
 import { d } from 'koration';
 import { OffsetContainer } from '@/base/OffsetComponent.tsx';
+import { useLibraryShareEvents } from '@/features/library/hooks/useLibraryShareEvents.ts';
 
 const { Downloads } = loadable(() => import('@/features/downloads/screens/Downloads.tsx'), lazyLoadFallback);
 const { LibraryScreen: Library } = loadable(() => import('@/ui/library/LibraryScreen.tsx'), lazyLoadFallback);
@@ -222,6 +223,7 @@ const BackgroundSubscriptions = () => {
     requestManager.useWebUIUpdateSubscription({ skip: skipConnection });
     requestManager.useExtensionsChangedSubscription({ skip: skipConnection });
     requestManager.useDataChangedSubscription({ skip: skipConnection });
+    useLibraryShareEvents(skipConnection);
 
     // A safety net for the subscription (a phone drops its connection while the page is in the background): ask for the
     // extension list again when the page is shown again, at most every 30 seconds. Nothing is asked while it is hidden.
@@ -239,6 +241,7 @@ const BackgroundSubscriptions = () => {
                 return;
             }
             lastRefresh = Date.now();
+            requestManager.refreshLibraryShares().catch(() => {});
             requestManager.refreshExtensionList();
         };
 

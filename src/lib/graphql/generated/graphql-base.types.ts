@@ -204,17 +204,52 @@ export type CategoryUpdateType = {
     status: CategoryJobStatus;
 };
 
+export enum CbzMediaType {
+    Compatible = 'COMPATIBLE',
+    Legacy = 'LEGACY',
+    Modern = 'MODERN',
+}
+
 export enum ChallengeSolver {
     Byparr = 'BYPARR',
     Flaresolverr = 'FLARESOLVERR',
     Off = 'OFF',
 }
 
-export enum CbzMediaType {
-    Compatible = 'COMPATIBLE',
-    Legacy = 'LEGACY',
-    Modern = 'MODERN',
+export type ChallengeSolverInput = {
+    clientMutationId?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type ChallengeSolverPayload = {
+    __typename?: 'ChallengeSolverPayload';
+    clientMutationId?: Maybe<Scalars['String']['output']>;
+    status: ChallengeSolverStatusType;
+};
+
+export enum ChallengeSolverPhase {
+    Checking = 'CHECKING',
+    Downloading = 'DOWNLOADING',
+    Error = 'ERROR',
+    Extracting = 'EXTRACTING',
+    Idle = 'IDLE',
+    Installing = 'INSTALLING',
+    Running = 'RUNNING',
+    Starting = 'STARTING',
 }
+
+export type ChallengeSolverStatusType = {
+    __typename?: 'ChallengeSolverStatusType';
+    installedVersion?: Maybe<Scalars['String']['output']>;
+    isManaged: Scalars['Boolean']['output'];
+    isUpdateAvailable: Scalars['Boolean']['output'];
+    isWorking: Scalars['Boolean']['output'];
+    latestVersion?: Maybe<Scalars['String']['output']>;
+    message?: Maybe<Scalars['String']['output']>;
+    phase: ChallengeSolverPhase;
+    progress?: Maybe<Scalars['Float']['output']>;
+    solver: ChallengeSolver;
+    updateCheckFailed: Scalars['Boolean']['output'];
+};
 
 export type ChapterConditionInput = {
     chapterNumber?: InputMaybe<Scalars['Float']['input']>;
@@ -1203,6 +1238,30 @@ export type LibraryShareChangePayload = {
     share: LibraryShareType;
 };
 
+export enum LibraryShareEventKind {
+    Accepted = 'ACCEPTED',
+    Cancelled = 'CANCELLED',
+    Declined = 'DECLINED',
+    EditAccepted = 'EDIT_ACCEPTED',
+    EditCancelled = 'EDIT_CANCELLED',
+    EditDeclined = 'EDIT_DECLINED',
+    EditProposed = 'EDIT_PROPOSED',
+    Removed = 'REMOVED',
+    Requested = 'REQUESTED',
+    Stopped = 'STOPPED',
+    Synced = 'SYNCED',
+}
+
+export type LibraryShareEventType = {
+    __typename?: 'LibraryShareEventType';
+    addedMangas: Scalars['Int']['output'];
+    kind: LibraryShareEventKind;
+    own: Scalars['Boolean']['output'];
+    removedMangas: Scalars['Int']['output'];
+    shareId: Scalars['Int']['output'];
+    username: Scalars['String']['output'];
+};
+
 export enum LibraryShareScope {
     Categories = 'CATEGORIES',
     Library = 'LIBRARY',
@@ -1579,6 +1638,7 @@ export type Mutation = {
     bindTrackRecord?: Maybe<BindTrackRecordPayload>;
     cancelLibraryShare: LibraryShareChangePayload;
     cancelLibraryShareEdit: LibraryShareChangePayload;
+    checkChallengeSolverUpdate: ChallengeSolverPayload;
     clearCachedImages: ClearCachedImagesPayload;
     clearCookiesAndCache: ClearCookiesAndCachePayload;
     clearDownloader?: Maybe<ClearDownloaderPayload>;
@@ -1659,6 +1719,7 @@ export type Mutation = {
     updateCategory?: Maybe<UpdateCategoryPayload>;
     updateCategoryManga?: Maybe<UpdateCategoryMangaPayload>;
     updateCategoryOrder?: Maybe<UpdateCategoryOrderPayload>;
+    updateChallengeSolver: ChallengeSolverPayload;
     updateChapter?: Maybe<UpdateChapterPayload>;
     updateChapters?: Maybe<UpdateChaptersPayload>;
     updateExtension?: Maybe<UpdateExtensionPayload>;
@@ -1694,6 +1755,10 @@ export type MutationCancelLibraryShareArgs = {
 
 export type MutationCancelLibraryShareEditArgs = {
     input: CancelLibraryShareEditInput;
+};
+
+export type MutationCheckChallengeSolverUpdateArgs = {
+    input: ChallengeSolverInput;
 };
 
 export type MutationClearCachedImagesArgs = {
@@ -2004,6 +2069,10 @@ export type MutationUpdateCategoryOrderArgs = {
     input: UpdateCategoryOrderInput;
 };
 
+export type MutationUpdateChallengeSolverArgs = {
+    input: ChallengeSolverInput;
+};
+
 export type MutationUpdateChapterArgs = {
     input: UpdateChapterInput;
 };
@@ -2152,6 +2221,11 @@ export type PartialSettingsType = Settings & {
     basicAuthPassword?: Maybe<Scalars['String']['output']>;
     /** @deprecated Removed - prefer authUsername, replace with authUsername */
     basicAuthUsername?: Maybe<Scalars['String']['output']>;
+    byparrUrl?: Maybe<Scalars['String']['output']>;
+    challengeSolver?: Maybe<ChallengeSolver>;
+    challengeSolverAutoUpdate?: Maybe<Scalars['Boolean']['output']>;
+    challengeSolverManaged?: Maybe<Scalars['Boolean']['output']>;
+    challengeSolverPort?: Maybe<Scalars['Int']['output']>;
     databasePassword?: Maybe<Scalars['String']['output']>;
     databaseType?: Maybe<DatabaseType>;
     databaseUrl?: Maybe<Scalars['String']['output']>;
@@ -2168,11 +2242,6 @@ export type PartialSettingsType = Settings & {
     /** @deprecated Replaced with addExtensionStore and removeExtensionStore mutations, replace with extensionStores */
     extensionRepos?: Maybe<Array<Scalars['String']['output']>>;
     flareSolverrAsResponseFallback?: Maybe<Scalars['Boolean']['output']>;
-    challengeSolver?: Maybe<ChallengeSolver>;
-    byparrUrl?: Maybe<Scalars['String']['output']>;
-    challengeSolverAutoUpdate?: Maybe<Scalars['Boolean']['output']>;
-    challengeSolverManaged?: Maybe<Scalars['Boolean']['output']>;
-    challengeSolverPort?: Maybe<Scalars['Int']['output']>;
     flareSolverrEnabled?: Maybe<Scalars['Boolean']['output']>;
     flareSolverrSessionName?: Maybe<Scalars['String']['output']>;
     flareSolverrSessionTtl?: Maybe<Scalars['Int']['output']>;
@@ -2262,6 +2331,11 @@ export type PartialSettingsTypeInput = {
     backupPath?: InputMaybe<Scalars['String']['input']>;
     backupTTL?: InputMaybe<Scalars['Int']['input']>;
     backupTime?: InputMaybe<Scalars['String']['input']>;
+    byparrUrl?: InputMaybe<Scalars['String']['input']>;
+    challengeSolver?: InputMaybe<ChallengeSolver>;
+    challengeSolverAutoUpdate?: InputMaybe<Scalars['Boolean']['input']>;
+    challengeSolverManaged?: InputMaybe<Scalars['Boolean']['input']>;
+    challengeSolverPort?: InputMaybe<Scalars['Int']['input']>;
     databasePassword?: InputMaybe<Scalars['String']['input']>;
     databaseType?: InputMaybe<DatabaseType>;
     databaseUrl?: InputMaybe<Scalars['String']['input']>;
@@ -2276,11 +2350,6 @@ export type PartialSettingsTypeInput = {
     excludeNotStarted?: InputMaybe<Scalars['Boolean']['input']>;
     excludeUnreadChapters?: InputMaybe<Scalars['Boolean']['input']>;
     flareSolverrAsResponseFallback?: InputMaybe<Scalars['Boolean']['input']>;
-    challengeSolver?: InputMaybe<ChallengeSolver>;
-    byparrUrl?: InputMaybe<Scalars['String']['input']>;
-    challengeSolverAutoUpdate?: InputMaybe<Scalars['Boolean']['input']>;
-    challengeSolverManaged?: InputMaybe<Scalars['Boolean']['input']>;
-    challengeSolverPort?: InputMaybe<Scalars['Int']['input']>;
     flareSolverrEnabled?: InputMaybe<Scalars['Boolean']['input']>;
     flareSolverrSessionName?: InputMaybe<Scalars['String']['input']>;
     flareSolverrSessionTtl?: InputMaybe<Scalars['Int']['input']>;
@@ -2391,6 +2460,7 @@ export type Query = {
     aboutWebUI: AboutWebUi;
     categories: CategoryNodeList;
     category: CategoryType;
+    challengeSolverStatus: ChallengeSolverStatusType;
     chapter: ChapterType;
     chapters: ChapterNodeList;
     checkForServerUpdates: Array<CheckForServerUpdatesPayload>;
@@ -2879,6 +2949,11 @@ export type Settings = {
     basicAuthPassword?: Maybe<Scalars['String']['output']>;
     /** @deprecated Removed - prefer authUsername, replace with authUsername */
     basicAuthUsername?: Maybe<Scalars['String']['output']>;
+    byparrUrl?: Maybe<Scalars['String']['output']>;
+    challengeSolver?: Maybe<ChallengeSolver>;
+    challengeSolverAutoUpdate?: Maybe<Scalars['Boolean']['output']>;
+    challengeSolverManaged?: Maybe<Scalars['Boolean']['output']>;
+    challengeSolverPort?: Maybe<Scalars['Int']['output']>;
     databasePassword?: Maybe<Scalars['String']['output']>;
     databaseType?: Maybe<DatabaseType>;
     databaseUrl?: Maybe<Scalars['String']['output']>;
@@ -2895,11 +2970,6 @@ export type Settings = {
     /** @deprecated Replaced with addExtensionStore and removeExtensionStore mutations, replace with extensionStores */
     extensionRepos?: Maybe<Array<Scalars['String']['output']>>;
     flareSolverrAsResponseFallback?: Maybe<Scalars['Boolean']['output']>;
-    challengeSolver?: Maybe<ChallengeSolver>;
-    byparrUrl?: Maybe<Scalars['String']['output']>;
-    challengeSolverAutoUpdate?: Maybe<Scalars['Boolean']['output']>;
-    challengeSolverManaged?: Maybe<Scalars['Boolean']['output']>;
-    challengeSolverPort?: Maybe<Scalars['Int']['output']>;
     flareSolverrEnabled?: Maybe<Scalars['Boolean']['output']>;
     flareSolverrSessionName?: Maybe<Scalars['String']['output']>;
     flareSolverrSessionTtl?: Maybe<Scalars['Int']['output']>;
@@ -3042,6 +3112,11 @@ export type SettingsType = Settings & {
     basicAuthPassword: Scalars['String']['output'];
     /** @deprecated Removed - prefer authUsername, replace with authUsername */
     basicAuthUsername: Scalars['String']['output'];
+    byparrUrl: Scalars['String']['output'];
+    challengeSolver: ChallengeSolver;
+    challengeSolverAutoUpdate: Scalars['Boolean']['output'];
+    challengeSolverManaged: Scalars['Boolean']['output'];
+    challengeSolverPort: Scalars['Int']['output'];
     databasePassword: Scalars['String']['output'];
     databaseType: DatabaseType;
     databaseUrl: Scalars['String']['output'];
@@ -3058,11 +3133,6 @@ export type SettingsType = Settings & {
     /** @deprecated Replaced with addExtensionStore and removeExtensionStore mutations, replace with extensionStores */
     extensionRepos: Array<Scalars['String']['output']>;
     flareSolverrAsResponseFallback: Scalars['Boolean']['output'];
-    challengeSolver: ChallengeSolver;
-    byparrUrl: Scalars['String']['output'];
-    challengeSolverAutoUpdate: Scalars['Boolean']['output'];
-    challengeSolverManaged: Scalars['Boolean']['output'];
-    challengeSolverPort: Scalars['Int']['output'];
     flareSolverrEnabled: Scalars['Boolean']['output'];
     flareSolverrSessionName: Scalars['String']['output'];
     flareSolverrSessionTtl: Scalars['Int']['output'];
@@ -3368,6 +3438,8 @@ export type Subscription = {
     downloadStatusChanged: DownloadUpdates;
     /** Emits when the list of extensions changed (installed, updated, uninstalled, or new/changed/removed extensions found in the repositories): the "extensions" query should be asked again. */
     extensionsChanged: Scalars['Boolean']['output'];
+    /** What happens to the library shares the current account sent or received. Other accounts' shares are never sent. */
+    libraryShareChanged: LibraryShareEventType;
     libraryUpdateStatusChanged: UpdaterUpdates;
     syncStatusChanged: SyncStatus;
     /** @deprecated Replaced with updates, replace with updates(input) */
@@ -4022,19 +4094,4 @@ export type WebUiUpdateStatus = {
     info: WebUiUpdateInfo;
     progress: Scalars['Int']['output'];
     state: UpdateState;
-};
-
-export enum ChallengeSolverPhase {
-    Checking = 'CHECKING',
-    Downloading = 'DOWNLOADING',
-    Error = 'ERROR',
-    Extracting = 'EXTRACTING',
-    Idle = 'IDLE',
-    Installing = 'INSTALLING',
-    Running = 'RUNNING',
-    Starting = 'STARTING',
-}
-
-export type ChallengeSolverInput = {
-    clientMutationId?: InputMaybe<Scalars['String']['input']>;
 };

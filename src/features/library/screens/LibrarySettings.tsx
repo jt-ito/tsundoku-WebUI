@@ -38,6 +38,7 @@ import { GET_MANGAS_BASE } from '@/lib/graphql/manga/MangaQuery.ts';
 import type { MetadataLibrarySettings } from '@/features/library/Library.types.ts';
 import { AppRoutes } from '@/base/AppRoute.constants.ts';
 import { getErrorMessage } from '@/lib/HelperFunctions.ts';
+import { useWaitingShareCount } from '@/features/library/hooks/useWaitingShareCount.ts';
 import { useAppTitle } from '@/features/navigation-bar/hooks/useAppTitle.ts';
 
 const removeNonLibraryMangasFromCategories = async (): Promise<void> => {
@@ -71,6 +72,8 @@ export function LibrarySettings() {
     const { t } = useLingui();
 
     useAppTitle(t`Library`);
+
+    const waitingShares = useWaitingShareCount();
 
     const categories = requestManager.useGetCategories<GetCategoriesSettingsQuery, GetCategoriesSettingsQueryVariables>(
         GET_CATEGORIES_SETTINGS,
@@ -233,7 +236,11 @@ export function LibrarySettings() {
                 <ListItemLink to={AppRoutes.settings.children.library.children.share.path}>
                     <ListItemText
                         primary={t`Share library`}
-                        secondary={t`Send your library or some categories to another account`}
+                        secondary={
+                            waitingShares
+                                ? t`Waiting for your answer: ${waitingShares}`
+                                : t`Send your library or some categories to another account`
+                        }
                     />
                 </ListItemLink>
                 <ListItemLink to={AppRoutes.settings.children.library.children.duplicates.path}>
