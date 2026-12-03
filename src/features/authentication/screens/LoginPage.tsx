@@ -20,6 +20,7 @@ import CircularProgress from '@mui/material/CircularProgress';
 import Typography from '@mui/material/Typography';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { alpha, keyframes, useTheme } from '@mui/material/styles';
+import type { Theme } from '@mui/material/styles';
 import { StringParam, useQueryParam } from 'use-query-params';
 import { useLingui } from '@lingui/react/macro';
 import { PasswordTextField } from '@/base/components/inputs/PasswordTextField.tsx';
@@ -36,6 +37,17 @@ import { darkPanelColor } from '@/features/theme/services/ForkComponentOverrides
 
 const EASING = 'cubic-bezier(0.2, 0, 0, 1)';
 const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+
+/** the outlined rows of this page: the saved accounts and the server address */
+const outlinedRowSx = (theme: Theme) => ({
+    borderRadius: '10px',
+    border: `1px solid ${alpha(theme.palette.text.primary, 0.1)}`,
+    py: 0.75,
+    px: 1.5,
+    transition: `border-color 150ms ease, background-color 150ms ease, transform 100ms ${EASING}`,
+    '&:hover': { borderColor: alpha(theme.palette.primary.main, 0.45) },
+    '&:active': { transform: 'scale(0.98)' },
+});
 
 const rise = keyframes`
     from { opacity: 0; transform: translateY(8px); }
@@ -167,10 +179,12 @@ export const LoginPage = () => {
                         </Typography>
                     </Stack>
                     {savedAccounts.length > 0 && (
-                        <List dense disablePadding>
+                        <List dense disablePadding sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
                             {savedAccounts.map((account) => (
                                 <ListItemButton
                                     key={account.userId}
+                                    // as wide as the fields below
+                                    sx={{ ...outlinedRowSx(theme), mx: 0 }}
                                     onClick={() => {
                                         AuthManager.activateSavedAccount(account);
                                         window.location.assign(redirect ?? AppRoutes.root.path);
@@ -224,15 +238,7 @@ export const LoginPage = () => {
                             left: 16,
                             bottom: 16,
                         },
-                        '& .MuiListItemButton-root': {
-                            borderRadius: '10px',
-                            border: `1px solid ${alpha(theme.palette.text.primary, 0.1)}`,
-                            py: 0.75,
-                            px: 1.5,
-                            transition: `border-color 150ms ease, background-color 150ms ease, transform 100ms ${EASING}`,
-                            '&:hover': { borderColor: alpha(theme.palette.primary.main, 0.45) },
-                            '&:active': { transform: 'scale(0.98)' },
-                        },
+                        '& .MuiListItemButton-root': outlinedRowSx(theme),
                         '& .MuiListItemText-root': { my: 0 },
                         '& .MuiListItemText-primary': {
                             fontSize: '0.6875rem',
