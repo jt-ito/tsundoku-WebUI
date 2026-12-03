@@ -562,7 +562,7 @@ export function SeriesScreen() {
     const headerRef = useRef<HTMLElement>(null);
     const [isHeaderVisible, setIsHeaderVisible] = useState(true);
 
-    const { data, error: mangaError, loading } = requestManager.useGetManga<GetMangaScreenQuery>(GET_MANGA_SCREEN, id!);
+    const { data, error: mangaError } = requestManager.useGetManga<GetMangaScreenQuery>(GET_MANGA_SCREEN, id!);
     const manga = data?.manga;
     const [refresh, { loading: refreshing, error: refreshError }] = useRefreshManga(id!);
     const error = mangaError ?? refreshError;
@@ -650,7 +650,8 @@ export function SeriesScreen() {
         );
     }
 
-    if (loading || !manga) {
+    // not "loading": a refetch reports that too, and the page must stay while it runs
+    if (!manga) {
         return (
             <div className={s.page} aria-busy>
                 <div className={s.header}>

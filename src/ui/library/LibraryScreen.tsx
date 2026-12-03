@@ -399,7 +399,12 @@ export function LibraryScreen() {
         );
     }
 
-    if (categoriesResponse.loading || librarySizeResponse.loading) {
+    // only before the first answer: a refetch (the server said the data changed) also reports loading, and swapping the
+    // grid for the skeleton then would reload every cover and lose the scroll position
+    if (
+        (categoriesResponse.loading && !categoriesResponse.data) ||
+        (librarySizeResponse.loading && !librarySizeResponse.data)
+    ) {
         return (
             <div className={s.page}>
                 <GridSkeleton layout={gridLayout} width={mangaGridItemWidth} />
