@@ -26,6 +26,7 @@ import { applyStyles } from '@/base/utils/ApplyStyles.ts';
 import { useIntersectionObserver } from '@/base/hooks/useIntersectionObserver.tsx';
 import { noOp } from '@/lib/HelperFunctions.ts';
 import { MUIUtil } from '@/lib/mui/MUI.util.ts';
+import { cropImageBorders } from '@/features/reader/viewer/CropBorders.ts';
 
 export interface SpinnerImageProps {
     shouldLoad?: boolean;
@@ -41,6 +42,8 @@ export interface SpinnerImageProps {
     onError?: () => void;
 
     shouldDecode?: boolean;
+    /** show the image without its plain margins; changing it needs a remount (another key) */
+    shouldCropBorders?: boolean;
     useFetchApi?: boolean;
     disableCors?: boolean;
     ignoreQueue?: boolean;
@@ -56,6 +59,7 @@ export const SpinnerImage = ({ ref, ...props }: SpinnerImageProps) => {
     const {
         shouldLoad = true,
         shouldDecode,
+        shouldCropBorders,
         useFetchApi,
         disableCors,
         ignoreQueue,
@@ -127,8 +131,12 @@ export const SpinnerImage = ({ ref, ...props }: SpinnerImageProps) => {
             abortRequest: noOp,
             fromCache: false,
         };
+        let croppedUrl: string | null = null;
         const abortRequest = () => {
             isAborted = true;
+            if (croppedUrl) {
+                URL.revokeObjectURL(croppedUrl);
+            }
             imageRequest.cleanup();
             imageRequest.abortRequest(new Error('Component was unmounted'));
         };
@@ -154,8 +162,16 @@ export const SpinnerImage = ({ ref, ...props }: SpinnerImageProps) => {
 
                 const image = await imageRequest.response;
 
+                if (shouldCropBorders) {
+                    croppedUrl = await cropImageBorders(image);
+                    if (isAborted) {
+                        abortRequest();
+                        return;
+                    }
+                }
+
                 updateImageState(false);
-                setImageSourceUrl(image);
+                setImageSourceUrl(croppedUrl ?? image);
             } catch (e) {
                 const wasAborted =
                     e instanceof Error && (e.name === 'AbortError' || e.message === 'Component was unmounted');

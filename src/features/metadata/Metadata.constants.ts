@@ -321,6 +321,9 @@ export const APP_METADATA: Record<
     shouldStretchPage: {
         convert: convertToBoolean,
     },
+    shouldCropBorders: {
+        convert: convertToBoolean,
+    },
     shouldShowPageNumber: {
         convert: convertToBoolean,
     },

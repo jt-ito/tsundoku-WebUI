@@ -9,6 +9,8 @@
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import Divider from '@mui/material/Divider';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
 import { useLingui } from '@lingui/react/macro';
 import { ReaderSettingReadingMode } from '@/features/reader/settings/layout/components/ReaderSettingReadingMode.tsx';
 import { ReaderSettingReadingDirection } from '@/features/reader/settings/layout/components/ReaderSettingReadingDirection.tsx';
@@ -97,6 +99,15 @@ export const ReaderLayoutSettings = ({
                 shouldStretchPage={settings.shouldStretchPage.value}
                 setShouldStretchPage={(value) => updateSetting('shouldStretchPage', value)}
             />
+            <Box>
+                <Button
+                    onClick={() => updateSetting('shouldCropBorders', !settings.shouldCropBorders.value)}
+                    variant={settings.shouldCropBorders.value ? 'contained' : 'outlined'}
+                    aria-pressed={settings.shouldCropBorders.value}
+                >
+                    {t`Crop borders`}
+                </Button>
+            </Box>
             <ReaderSettingWidth
                 readerWidth={settings.readerWidth.value}
                 pageScaleMode={settings.pageScaleMode.value}

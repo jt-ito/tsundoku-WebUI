@@ -18,7 +18,7 @@ import {
 import { applyStyles } from '@/base/utils/ApplyStyles.ts';
 import { MediaQuery } from '@/base/utils/MediaQuery.tsx';
 import type { NavbarContextType } from '@/features/navigation-bar/NavigationBar.types.ts';
-import { useReaderScrollbarStore } from '@/features/reader/stores/ReaderStore.ts';
+import { useReaderScrollbarStore, useReaderSettingsStore } from '@/features/reader/stores/ReaderStore.ts';
 import { ScrollDirection } from '@/base/Base.types.ts';
 import { getSafeAreaInsets } from '@/features/reader/settings/ReaderSettings.utils.tsx';
 
@@ -94,6 +94,7 @@ const BaseReaderPage = ({
 
     const isTabletWidth = MediaQuery.useIsTabletWidth();
     const scrollbar = useReaderScrollbarStore((state) => state);
+    const shouldCropBorders = useReaderSettingsStore((state) => state.shouldCropBorders.value);
 
     const handleLoad = useCallback(
         () => onLoad?.(pagesIndex, src, isPrimaryPage),
@@ -108,6 +109,9 @@ const BaseReaderPage = ({
 
     return (
         <SpinnerImage
+            // the page is loaded anew when cropping is switched
+            key={String(shouldCropBorders)}
+            shouldCropBorders={shouldCropBorders}
             {...props}
             onLoad={handleLoad}
             onError={handleError}

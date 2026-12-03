@@ -195,6 +195,7 @@ export interface IReaderSettingsManga {
     tapZoneInvertMode: TapZoneInvertMode;
     pageScaleMode: ReaderPageScaleMode;
     shouldStretchPage: boolean;
+    shouldCropBorders: boolean;
     shouldOffsetDoubleSpreads: boolean;
     readingDirection: ReadingDirection;
     readingMode: ReadingMode;

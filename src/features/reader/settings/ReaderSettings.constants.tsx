@@ -176,6 +176,7 @@ export const DEFAULT_READER_SETTINGS: IReaderSettings = {
     progressBarPositionAutoVertical: ProgressBarPosition.RIGHT,
     pageScaleMode: ReaderPageScaleMode.ORIGINAL,
     shouldStretchPage: false,
+    shouldCropBorders: false,
     shouldOffsetDoubleSpreads: false,
     shouldSkipDupChapters: true,
     shouldSkipFilteredChapters: false,
