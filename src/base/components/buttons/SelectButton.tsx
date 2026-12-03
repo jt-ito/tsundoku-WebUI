@@ -33,8 +33,8 @@ const segmentedSx = (theme: Theme) => ({
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
-    gap: '2px',
-    padding: '2px',
+    gap: '4px',
+    padding: '4px',
     width: 'fit-content',
     maxWidth: '100%',
     borderRadius: 'var(--radius-md)',
@@ -67,14 +67,21 @@ const segmentedSx = (theme: Theme) => ({
     '& .MuiButton-outlined': {
         color: 'var(--text-muted)',
         backgroundColor: 'transparent',
-        '&:hover': { backgroundColor: 'var(--surface-hover)', color: 'var(--text)', borderColor: 'transparent' },
+        borderColor: 'var(--border-strong)',
+        '&:hover': {
+            backgroundColor: 'var(--surface-hover)',
+            color: 'var(--text)',
+            borderColor: 'var(--accent-border)',
+        },
     },
     '& .MuiButton-contained': {
         color: 'var(--text)',
         backgroundColor: 'var(--surface-raised)',
-        boxShadow: 'var(--shadow-sm), 0 0 0 1px var(--border)',
+        // the chosen one has the accent outline, so it still stands out among outlined options
+        borderColor: 'var(--accent-border)',
+        boxShadow: 'var(--shadow-sm)',
         '& .MuiSvgIcon-root': { color: 'var(--accent-text)' },
-        '&:hover': { backgroundColor: 'var(--surface-raised)', boxShadow: 'var(--shadow-sm), 0 0 0 1px var(--border)' },
+        '&:hover': { backgroundColor: 'var(--surface-raised)', boxShadow: 'var(--shadow-sm)' },
     },
 });
 
